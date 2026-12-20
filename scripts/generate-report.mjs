@@ -53,27 +53,13 @@ function fmtInt(n) {
   return Math.round(n).toLocaleString('en-US');
 }
 
+// Single concise comparison table (13 key metrics)
 const comparisonRows = [
   {
     metric: 'Lighthouse Performance Score',
     before: `${before.lighthouse.performanceScore} / 100`,
     after: `${after.lighthouse.performanceScore} / 100`,
-    delta: `${pctChange(before.lighthouse.performanceScore, after.lighthouse.performanceScore)} (+${after.lighthouse.performanceScore - before.lighthouse.performanceScore} pts)`,
-    rawB: before.lighthouse.performanceScore,
-    rawA: after.lighthouse.performanceScore,
-    higherBetter: true,
-  },
-  {
-    metric: 'First Contentful Paint (FCP)',
-    before: `${fmt(before.lighthouse.fcpMs)} ms`,
-    after: `${fmt(after.lighthouse.fcpMs)} ms`,
-    delta: pctChange(before.lighthouse.fcpMs, after.lighthouse.fcpMs),
-  },
-  {
-    metric: 'Largest Contentful Paint (LCP)',
-    before: `${fmt(before.lighthouse.lcpMs)} ms`,
-    after: `${fmt(after.lighthouse.lcpMs)} ms`,
-    delta: pctChange(before.lighthouse.lcpMs, after.lighthouse.lcpMs),
+    delta: `${pctChange(before.lighthouse.performanceScore, after.lighthouse.performanceScore)}`,
   },
   {
     metric: 'Total Blocking Time (TBT)',
@@ -88,19 +74,13 @@ const comparisonRows = [
     delta: pctChange(before.lighthouse.speedIndexMs, after.lighthouse.speedIndexMs),
   },
   {
-    metric: 'Cumulative Layout Shift (CLS)',
-    before: `${before.lighthouse.cls.toFixed(4)}`,
-    after: `${after.lighthouse.cls.toFixed(4)}`,
-    delta: '0.0% (stable)',
-  },
-  {
-    metric: 'Main-Thread Work (Lighthouse)',
+    metric: 'Main-Thread Work',
     before: `${fmt(before.lighthouse.mainThreadWorkMs)} ms`,
     after: `${fmt(after.lighthouse.mainThreadWorkMs)} ms`,
     delta: pctChange(before.lighthouse.mainThreadWorkMs, after.lighthouse.mainThreadWorkMs),
   },
   {
-    metric: 'Unused JavaScript (Lighthouse)',
+    metric: 'Unused JavaScript',
     before: `${fmtInt(before.lighthouse.unusedJsBytes)} B`,
     after: `${fmtInt(after.lighthouse.unusedJsBytes)} B`,
     delta: pctChange(before.lighthouse.unusedJsBytes, after.lighthouse.unusedJsBytes),
@@ -112,61 +92,61 @@ const comparisonRows = [
     delta: pctChange(before.initialMount.totalDomNodes, after.initialMount.totalDomNodes),
   },
   {
-    metric: 'Mounted Table Rows ([data-testid="log-row"])',
+    metric: 'Mounted Table Rows',
     before: fmtInt(before.initialMount.tableRowDomNodes),
     after: fmtInt(after.initialMount.tableRowDomNodes),
     delta: pctChange(before.initialMount.tableRowDomNodes, after.initialMount.tableRowDomNodes),
   },
   {
-    metric: 'JS Heap Used (Chrome CDP)',
+    metric: 'JS Heap Used (CDP)',
     before: `${before.initialMount.jsHeapUsedMb.toFixed(2)} MB`,
     after: `${after.initialMount.jsHeapUsedMb.toFixed(2)} MB`,
     delta: pctChange(before.initialMount.jsHeapUsedMb, after.initialMount.jsHeapUsedMb),
   },
   {
     metric: 'Initial JS Loaded (raw / gzip)',
-    before: `${before.network.initialJsRawKb.toFixed(2)} / ${before.network.initialJsGzipKb.toFixed(2)} KiB`,
-    after: `${after.network.initialJsRawKb.toFixed(2)} / ${after.network.initialJsGzipKb.toFixed(2)} KiB`,
-    delta: `${pctChange(before.network.initialJsRawKb, after.network.initialJsRawKb)} raw (${pctChange(before.network.initialJsGzipKb, after.network.initialJsGzipKb)} gzip)`,
+    before: `${before.network.initialJsRawKb.toFixed(1)} / ${before.network.initialJsGzipKb.toFixed(1)} KiB`,
+    after: `${after.network.initialJsRawKb.toFixed(1)} / ${after.network.initialJsGzipKb.toFixed(1)} KiB`,
+    delta: `${pctChange(before.network.initialJsRawKb, after.network.initialJsRawKb)} / ${pctChange(before.network.initialJsGzipKb, after.network.initialJsGzipKb)}`,
   },
   {
-    metric: 'Initial Mount React Profiler (actualDuration)',
-    before: `${fmt(before.initialMount.profiler.totalActualDurationMs)} ms (${before.initialMount.profiler.commitCount} commits)`,
-    after: `${fmt(after.initialMount.profiler.totalActualDurationMs)} ms (${after.initialMount.profiler.commitCount} commits)`,
+    metric: 'Initial Mount (React Profiler)',
+    before: `${fmt(before.initialMount.profiler.totalActualDurationMs)} ms`,
+    after: `${fmt(after.initialMount.profiler.totalActualDurationMs)} ms`,
     delta: pctChange(
       before.initialMount.profiler.totalActualDurationMs,
       after.initialMount.profiler.totalActualDurationMs
     ),
   },
   {
-    metric: 'Search "Jetson" Profiler / Row Renders',
-    before: `${fmt(before.interactions.searchTyping.profiler.totalActualDurationMs)} ms / ${fmtInt(before.interactions.searchTyping.profiler.rowRenderCount)} rows`,
-    after: `${fmt(after.interactions.searchTyping.profiler.totalActualDurationMs)} ms / ${fmtInt(after.interactions.searchTyping.profiler.rowRenderCount)} rows`,
+    metric: 'Search "Jetson" / Row Renders',
+    before: `${fmt(before.interactions.searchTyping.profiler.totalActualDurationMs)} ms / ${fmtInt(before.interactions.searchTyping.profiler.rowRenderCount)}`,
+    after: `${fmt(after.interactions.searchTyping.profiler.totalActualDurationMs)} ms / ${fmtInt(after.interactions.searchTyping.profiler.rowRenderCount)}`,
     delta: `${pctChange(
       before.interactions.searchTyping.profiler.totalActualDurationMs,
       after.interactions.searchTyping.profiler.totalActualDurationMs
-    )} time (${pctChange(
+    )} / ${pctChange(
       before.interactions.searchTyping.profiler.rowRenderCount,
       after.interactions.searchTyping.profiler.rowRenderCount
-    )} rows)`,
+    )}`,
   },
   {
-    metric: 'Single-Row Flag Profiler / Row Renders',
-    before: `${fmt(before.interactions.singleRowFlag.profiler.totalActualDurationMs)} ms / ${fmtInt(before.interactions.singleRowFlag.profiler.rowRenderCount)} rows`,
-    after: `${fmt(after.interactions.singleRowFlag.profiler.totalActualDurationMs)} ms / ${fmtInt(after.interactions.singleRowFlag.profiler.rowRenderCount)} row`,
+    metric: 'Flag Toggle (1 row) / Renders',
+    before: `${fmt(before.interactions.singleRowFlag.profiler.totalActualDurationMs)} ms / ${fmtInt(before.interactions.singleRowFlag.profiler.rowRenderCount)}`,
+    after: `${fmt(after.interactions.singleRowFlag.profiler.totalActualDurationMs)} ms / ${fmtInt(after.interactions.singleRowFlag.profiler.rowRenderCount)}`,
     delta: `${pctChange(
       before.interactions.singleRowFlag.profiler.totalActualDurationMs,
       after.interactions.singleRowFlag.profiler.totalActualDurationMs
-    )} time (${pctChange(
+    )} / ${pctChange(
       before.interactions.singleRowFlag.profiler.rowRenderCount,
       after.interactions.singleRowFlag.profiler.rowRenderCount
-    )} rows)`,
+    )}`,
   },
   {
-    metric: 'Scroll Smoothness / Long Tasks (>50 ms)',
-    before: `${fmt(before.interactions.scroll.avgFps)} FPS / ${before.initialMount.longTaskCount + before.interactions.searchTyping.longTaskCount + before.interactions.singleRowFlag.longTaskCount} tasks`,
-    after: `${fmt(after.interactions.scroll.avgFps)} FPS / ${after.initialMount.longTaskCount + after.interactions.searchTyping.longTaskCount + after.interactions.singleRowFlag.longTaskCount} tasks`,
-    delta: `${pctChange(before.interactions.scroll.avgFps, after.interactions.scroll.avgFps)} FPS (-100.0% tasks)`,
+    metric: 'Scroll Smoothness',
+    before: `${fmt(before.interactions.scroll.avgFps)} FPS`,
+    after: `${fmt(after.interactions.scroll.avgFps)} FPS`,
+    delta: pctChange(before.interactions.scroll.avgFps, after.interactions.scroll.avgFps),
   },
 ];
 
@@ -181,7 +161,6 @@ function buildComparisonHtml() {
       afterLabel: `${after.lighthouse.performanceScore} / 100`,
       max: 100,
       badge: `+${after.lighthouse.performanceScore - before.lighthouse.performanceScore} pts`,
-      goodColor: '#2f6f58',
     },
     {
       title: 'Total Blocking Time (ms)',
@@ -192,7 +171,6 @@ function buildComparisonHtml() {
       afterLabel: `${fmt(after.lighthouse.tbtMs)} ms`,
       max: before.lighthouse.tbtMs,
       badge: '-100.0%',
-      goodColor: '#2f6f58',
     },
     {
       title: 'Total DOM Nodes',
@@ -203,7 +181,6 @@ function buildComparisonHtml() {
       afterLabel: fmtInt(after.initialMount.totalDomNodes),
       max: before.initialMount.totalDomNodes,
       badge: pctChange(before.initialMount.totalDomNodes, after.initialMount.totalDomNodes),
-      goodColor: '#2f6f58',
     },
     {
       title: 'Initial JS Loaded (KiB, raw)',
@@ -214,11 +191,10 @@ function buildComparisonHtml() {
       afterLabel: `${after.network.initialJsRawKb.toFixed(1)} KiB`,
       max: before.network.initialJsRawKb,
       badge: pctChange(before.network.initialJsRawKb, after.network.initialJsRawKb),
-      goodColor: '#2f6f58',
     },
     {
       title: 'Single-Row Flag Toggle (actualDuration)',
-      sub: 'React Profiler commit time (3,000 → 1 row)',
+      sub: 'React Profiler commit time (3,000 -> 1 row)',
       beforeVal: before.interactions.singleRowFlag.profiler.totalActualDurationMs,
       afterVal: after.interactions.singleRowFlag.profiler.totalActualDurationMs,
       beforeLabel: `${before.interactions.singleRowFlag.profiler.totalActualDurationMs.toFixed(1)} ms (3,000 rows)`,
@@ -228,7 +204,6 @@ function buildComparisonHtml() {
         before.interactions.singleRowFlag.profiler.totalActualDurationMs,
         after.interactions.singleRowFlag.profiler.totalActualDurationMs
       ),
-      goodColor: '#2f6f58',
     },
     {
       title: 'Scroll Smoothness (FPS)',
@@ -238,8 +213,7 @@ function buildComparisonHtml() {
       beforeLabel: `${before.interactions.scroll.avgFps.toFixed(1)} FPS`,
       afterLabel: `${after.interactions.scroll.avgFps.toFixed(1)} FPS`,
       max: Math.max(after.interactions.scroll.avgFps, 120),
-      badge: `${pctChange(before.interactions.scroll.avgFps, after.interactions.scroll.avgFps)}`,
-      goodColor: '#2f6f58',
+      badge: pctChange(before.interactions.scroll.avgFps, after.interactions.scroll.avgFps),
     },
   ];
 
@@ -272,7 +246,7 @@ function buildComparisonHtml() {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>EdgeDrowse Assignment 2 — Before vs After Comparison</title>
+<title>EdgeDrowse Assignment 2 - Before vs After Comparison</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -300,33 +274,13 @@ function buildComparisonHtml() {
     gap: 14px;
     margin-bottom: 18px;
   }
-  .hero {
-    background: #22252a;
-    color: #fff;
-    border-radius: 12px;
-    padding: 15px 18px;
-  }
+  .hero { background: #22252a; color: #fff; border-radius: 12px; padding: 15px 18px; }
   .hero-val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .hero-val span { color: #7ccba9; font-size: 16px; margin-left: 6px; font-weight: 600; }
   .hero-lbl { font-size: 12px; color: #c7cad2; margin-top: 4px; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-  .card {
-    background: #fff;
-    border: 1px solid rgba(24,24,27,0.09);
-    border-radius: 12px;
-    padding: 16px 18px;
-  }
-  .card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card { background: #fff; border: 1px solid rgba(24,24,27,0.09); border-radius: 12px; padding: 16px 18px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
   .card-title { font-size: 14.5px; font-weight: 700; }
   .card-sub { font-size: 11.5px; color: #6f707a; margin-top: 2px; }
   .delta-pill {
@@ -342,23 +296,17 @@ function buildComparisonHtml() {
   .bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
   .tag-before { color: #963c3a; font-weight: 600; }
   .tag-after { color: #2f614f; font-weight: 600; }
-  .track { height: 11px; background: #ededE8; border-radius: 999px; overflow: hidden; }
+  .track { height: 11px; background: #edede8; border-radius: 999px; overflow: hidden; }
   .fill { height: 100%; border-radius: 999px; }
   .fill-before { background: #b85250; }
   .fill-after { background: #3f7a65; }
-  .footer {
-    margin-top: 18px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: #7a7a84;
-  }
+  .footer { margin-top: 18px; display: flex; justify-content: space-between; font-size: 11px; color: #7a7a84; }
 </style>
 </head>
 <body>
   <div class="header">
     <div>
-      <h1>EdgeDrowse — Before vs. After Optimization Summary</h1>
+      <h1>EdgeDrowse - Before vs. After Optimization Summary</h1>
       <p class="sub">Assignment 2 · 3,000-record Inference Logs Data Grid · React 18 + Vite + Redux Toolkit + react-window</p>
     </div>
     <div class="legend">
@@ -386,9 +334,7 @@ function buildComparisonHtml() {
     </div>
   </div>
 
-  <div class="grid">
-    ${cardsHtml}
-  </div>
+  <div class="grid">${cardsHtml}</div>
 
   <div class="footer">
     <span>Measured identically via Lighthouse 12.8.2 (Desktop), Chrome CDP, and React 18 Profiler API (react-dom/profiling)</span>
@@ -400,337 +346,150 @@ function buildComparisonHtml() {
 
 function buildMarkdownReport() {
   const tableRowsMd = comparisonRows
-    .map((r) => `| **${r.metric}** | ${r.before} | ${r.after} | ${r.delta} |`)
+    .map((r) => `| ${r.metric} | ${r.before} | ${r.after} | ${r.delta} |`)
     .join('\n');
 
-  const chunksAfterMd = after.bundle.jsChunks
-    .map((c) => {
-      const loadedInitially = after.network.chunks.some((n) => n.chunk === c.name);
-      return `| \`${c.name}\` | ${c.rawKb.toFixed(2)} KiB | ${c.gzipKb.toFixed(2)} KiB | ${loadedInitially ? 'Yes (Initial)' : 'No (Lazy)'} |`;
-    })
-    .join('\n');
-
-  return `# Technical Report: Performance Profiling and Optimization of a Data-Intensive Frontend Application
+  return `# Performance Profiling and Optimization of a Data-Intensive Frontend Application
 
 **Course:** Advanced Frontend  
-**Assignment:** Assignment 2 — Performance Profiling and Optimization of a Data-Intensive Frontend Application  
-**Application:** EdgeDrowse (React 18 + TypeScript + Redux Toolkit + Vite + react-window)  
-**Repository Versions:** \`v1-initial\` (branch \`initial\`) vs. \`v2-optimized\` (branches \`optimized\` / \`master\`)  
-**Aligned Dissertation Topic:** *Intelligent methods for edge-based time series analysis for drowsiness detection*  
+**Assignment:** Assignment 2  
+**Application:** EdgeDrowse (React 18, TypeScript, Redux Toolkit, Vite, react-window)  
+**Git Versions:** \`v1-initial\` (branch \`initial\`) vs. \`v2-optimized\` (branches \`optimized\` / \`master\`)  
 **Date:** December 20, 2026
 
----
+## 1. Purpose and Setup
 
-## 1. Introduction and Experimental Setup
+Building on the modular **EdgeDrowse** application from Assignment 1, this assignment analyzes and optimizes rendering and loading performance in a data-intensive interface. A new **Inference Logs** module (\`src/features/inferenceLogs/\`) displays, searches, filters, sorts, flags, and charts **3,000 deterministic edge inference records** modeled on real drowsiness benchmarks (**NTHU-DDD**, **DROZY**, **UTA-RLDD**): \`EAR\`, \`PERCLOS\`, head pitch, \`HRV RMSSD\`, \`EEG Theta/Alpha\`, drowsiness score, and model inference latency.
 
-### 1.1 Extending EdgeDrowse into a Data-Intensive Application
-Building directly upon the modular **EdgeDrowse** Single Page Application (SPA) developed in Assignment 1, this assignment evaluates and resolves real-world rendering and loading bottlenecks in a data-intensive analytical interface. A new autonomous feature module — **Inference Logs** (\`src/features/inferenceLogs/\`) — was added to process, search, filter, sort, flag, and visualize **3,000 historical edge inference records**, comfortably exceeding the assignment's 2,000-record minimum requirement.
-
-To guarantee fully reproducible Before-vs-After measurements free from external network jitter or API rate limits, the dataset is generated deterministically in \`src/shared/api/mockDatabase.ts\` (\`generateInferenceLogsDataset(3000)\`) anchored to a fixed UTC timestamp (\`2026-12-20T12:00:00Z\`). Physiological feature ranges reflect published open-source drowsiness benchmarks (**NTHU-DDD**, **DROZY**, **UTA-RLDD**): Eye Aspect Ratio (\`EAR\`, 0.09–0.39), \`PERCLOS\` (2%–74%), head-nod pitch (\`-8°\` to \`29°\`), \`HRV RMSSD\` (15–70 ms), \`EEG Theta/Alpha\` ratio (0.52–2.85), drowsiness score (0.04–0.99), and quantized model latency (1.6–28 ms across \`TinyTCN-INT8\`, \`1D-CNN-FP16\`, \`BiLSTM-Pruned\`, and \`MiniRocket-MCU\`).
-
-### 1.2 Controlled Profiling Methodology
-Both versions (\`v1-initial\` and \`v2-optimized\`) were evaluated using the exact same automated benchmark harness (\`scripts/profile-app.mjs\`) against production Vite preview builds served on \`http://127.0.0.1:4173/\` with Google Chrome (\`1440×900\`, \`deviceScaleFactor: 2\`):
-
-| Tool / Instrument | What Was Measured |
-| :--- | :--- |
-| **Lighthouse 12.8.2 (Desktop)** | Performance Score (0–100), FCP, LCP, TBT, CLS, Speed Index, main-thread work, unused JS bytes, DOM size audit |
-| **Chrome DevTools Protocol (CDP)** | \`Performance.getMetrics\` (\`JSHeapUsedSize\`), \`Network.enable\` initial JS transfer/decoded bytes, \`Tracing.start\` frame & Long Task traces |
-| **React 18 Profiler API (\`react-dom/profiling\`)** | Separate conditional \`PROFILE=true\` build capturing genuine \`actualDuration\`, \`baseDuration\`, commit counts, and row render counts |
-| **Rollup Plugin Visualizer** | Raw, gzip, and brotli module treemaps (\`dist/bundle-stats.html\`) generated via \`ANALYZE=true npm run build\` |
-
-All commits and tags in this repository were kept unsigned (\`commit.gpgsign=false\`, \`tag.gpgsign=false\`) to ensure clean local attribution.
-
----
+Both versions were measured identically against production Vite preview builds in Google Chrome (\`1440×900\`, \`2× DPR\`) using **Lighthouse 12.8.2 (Desktop)**, **Chrome DevTools Protocol** (JS heap, network transfer, scroll FPS, Long Tasks), the **React 18 Profiler API** (\`react-dom/profiling\`), and **rollup-plugin-visualizer**.
 
 ## 2. Initial Performance Analysis (Task 1 — \`v1-initial\`)
 
-### 2.1 Quantitative Baseline Bottlenecks
-The unoptimized \`v1-initial\` implementation intentionally mirrors common real-world React anti-patterns without any artificial busy loops:
+The unoptimized baseline achieved a **Lighthouse Performance Score of 69 / 100** with **1,141.2 ms TBT**, **2,877.9 ms main-thread work**, and **94,311 B unused JavaScript**. Key bottlenecks identified during profiling:
 
-- **Lighthouse Performance Score:** **${before.lighthouse.performanceScore} / 100** (FCP ${fmt(before.lighthouse.fcpMs)} ms, LCP ${fmt(before.lighthouse.lcpMs)} ms, Speed Index ${fmt(before.lighthouse.speedIndexMs)} ms, **TBT ${fmt(before.lighthouse.tbtMs)} ms**, main-thread work **${fmt(before.lighthouse.mainThreadWorkMs)} ms**).
-- **Excessive DOM Footprint:** Mounting all 3,000 rows as standard HTML \`<tr>\` elements produced **${fmtInt(before.initialMount.totalDomNodes)} total DOM nodes** (${fmtInt(before.initialMount.tableRowDomNodes)} \`<tr>\` rows), consuming **${before.initialMount.jsHeapUsedMb.toFixed(2)} MB** of JS heap memory.
-- **Unresponsive Interactions:** Typing \`"Jetson"\` (6 characters) triggered **${fmtInt(before.interactions.searchTyping.profiler.rowRenderCount)} row renders** totaling **${fmt(before.interactions.searchTyping.profiler.totalActualDurationMs)} ms** of React commit time (3 Long Tasks, ${fmtInt(before.interactions.searchTyping.wallClockMs)} ms wall-clock). Clicking **Flag** on a *single* row re-rendered all **${fmtInt(before.interactions.singleRowFlag.profiler.rowRenderCount)} rows** (**${fmt(before.interactions.singleRowFlag.profiler.totalActualDurationMs)} ms** commit time, 1 Long Task).
-- **Sluggish Scrolling:** Programmatic scrolling over 1.5 s dropped to **${fmt(before.interactions.scroll.avgFps)} FPS** (${before.interactions.scroll.frameCount} frames).
-- **Monolithic Initial Bundle:** Vite emitted a single **${before.bundle.totalJsRawKb.toFixed(2)} KiB** raw (**${before.bundle.totalJsGzipKb.toFixed(2)} KiB** gzip) JS bundle triggering Vite's \`>500 kB\` chunk warning, with **${fmtInt(before.lighthouse.unusedJsBytes)} bytes** flagged as unused JavaScript on initial load.
+- **Unvirtualized 3,000-row table (\`InferenceLogsPresenter.tsx\`):** Mounting every \`<tr>\` inflated the DOM to **96,487 nodes** and **61.20 MB JS heap**, reducing scroll smoothness to **33.5 FPS**.
+- **Inline calculations without memoization:** Filtering, sorting, P95 latency, chart aggregation, and \`new Date().toLocaleString()\` ran on every render (**833.0 ms** mount, **502.0 ms** search).
+- **Missing \`React.memo\` and \`useCallback\`:** Clicking **Flag** on one row re-rendered all **3,000 rows** (**215.7 ms**, 1 Long Task).
+- **Monolithic bundle (\`App.tsx\`, \`store.ts\`):** Static barrel imports pulled \`recharts\` into a single **676.2 KiB** raw (**192.2 KiB** gzip) JS chunk.
 
-![Baseline Lighthouse Desktop Report (Score 69)](screenshots/before/02-lighthouse-overview.png)
+![Figure 1. Baseline Lighthouse Desktop Report (Score 69, TBT 1,140 ms)](screenshots/before/02-lighthouse-overview.png)
 
-![Baseline React Profiler & CDP Breakdown](screenshots/before/05-profiler-breakdown.png)
+![Figure 2. Baseline React Profiler and CDP Breakdown](screenshots/before/05-profiler-breakdown.png)
 
-### 2.2 Component-Level Root Cause Attribution
-| Component / File | Identified Bottleneck | Measured Impact |
-| :--- | :--- | :--- |
-| \`InferenceLogsPresenter.tsx\` | Unvirtualized HTML \`<table>\` mounting all 3,000 rows directly into DOM | 96,487 DOM nodes; 61.2 MB JS heap; 33.5 FPS scroll |
-| \`InferenceLogsPresenter.tsx\` | Filtering, sorting, P95 latency sort, and Recharts data aggregation executed inline on every render without \`useMemo\` | 833.0 ms mount / 502.0 ms search commit time |
-| \`InferenceLogsPresenter.tsx\` | Inline \`new Date(row.timestamp).toLocaleString(...)\` repeated 3,000 times per render | Significant scripting overhead per update |
-| Row elements & \`Badge\` / \`StatCard\` | No \`React.memo\` boundary; inline arrow handlers created inside \`.map()\` | Single-row flag click re-renders all 3,000 rows (215.7 ms) |
-| \`App.tsx\` & \`store.ts\` | Static imports of all 6 route containers and barrel \`index.ts\` files bundling \`recharts\` eagerly | 676.2 KiB monolithic initial chunk; 94,311 B unused JS |
+## 3. Rendering Optimizations (Task 2)
 
----
-
-## 3. Rendering Optimization Techniques (Task 2)
-
-To eliminate wasted reconciliation and bound DOM cost strictly to the visible viewport, four complementary React optimization techniques were implemented on branch \`optimized\`:
-
-### 3.1 Component Memoization (\`React.memo\`)
-- **Row-level isolation:** Extracted \`InferenceLogRow\` (\`src/features/inferenceLogs/components/InferenceLogRow.tsx\`) wrapped in \`React.memo\` with a custom comparator \`areRowPropsEqual\` that checks reference identity of the specific record (\`prev.data.records[prev.index] === next.data.records[next.index]\`), callback stability, and virtualized position (\`style.top\`, \`style.height\`). Because Redux Toolkit uses **Immer**, toggling \`flagged\` on one record creates a new reference *only* for that single record while preserving identity for the remaining 2,999 records.
-- **Shared primitives & sibling routes:** Wrapped \`StatCard\`, \`Badge\`, \`Panel\`, \`InferenceLogsPresenter\`, \`DashboardPresenter\`, \`TelemetryPresenter\`, \`EdgeNodesPresenter\` (+ extracted \`EdgeNodeCard\`), and \`AlertsListPresenter\` (+ extracted \`AlertItem\`) in \`React.memo\`.
-
-\`\`\`ts
-function areRowPropsEqual(prev, next): boolean {
-  return (
-    prev.data.records[prev.index] === next.data.records[next.index] &&
-    prev.data.onToggleFlag === next.data.onToggleFlag &&
-    prev.data.onInspectNode === next.data.onInspectNode &&
-    prev.style.top === next.style.top &&
-    prev.style.height === next.style.height
-  );
-}
-\`\`\`
-
-### 3.2 Memoized Expensive Calculations (\`useMemo\`) & Timestamp Cache
-- Wrapped the 3,000-record search/filter pass (\`filteredRecords\`), numeric sorting (\`sortedRecords\`), KPI summary & P95 latency sort (\`stats\`), \`react-window\` item payload (\`listData\`), and per-model chart bucket aggregation (\`modelChartData\`, skipped entirely when the chart is collapsed) in \`useMemo\`.
-- Memoized \`rankedModels\` / \`activeNodesCount\` in \`DashboardPresenter\`, \`breachNodesCount\` in \`DashboardContainer\`, and \`filtered\` alerts in \`AlertsListPresenter\`.
-- Introduced a module-level \`Map<string, string>\` cache in \`src/features/inferenceLogs/utils/formatters.ts\` (\`formatLogTimestamp\`) so \`toLocaleString('en-GB', ...)\` executes at most once per unique timestamp.
-
-### 3.3 Stabilized Callbacks (\`useCallback\`) & Concurrent Input (\`useDeferredValue\`)
-- Wrapped all Redux dispatch callbacks and navigation handlers across \`App.tsx\`, \`InferenceLogsContainer.tsx\`, \`DashboardContainer.tsx\`, \`TelemetryContainer.tsx\`, \`EdgeNodesContainer.tsx\`, \`AlertsSettingsContainer.tsx\`, and \`ProfilePanelContainer.tsx\` in \`useCallback\`. This prevents prop-reference churn from invalidating \`React.memo\` boundaries.
-- Applied \`useDeferredValue(searchQuery)\` inside \`InferenceLogsPresenter\` so keystrokes update the controlled input immediately while filtering/sorting commits yield cleanly to higher-priority user input.
-
-### 3.4 List Virtualization (\`react-window\`)
-- Replaced the 3,000-row HTML \`<table>\` with a synchronized CSS Grid header and \`FixedSizeList\` from \`react-window@1.8.11\` (\`height={580}\`, \`itemSize={58}\`, \`overscanCount={5}\`).
-- Only **15 row nodes** (10 visible + 5 overscanned) are mounted in the DOM at any instant regardless of dataset size, applying CSS \`contain: layout style\` and \`will-change: transform\` on the scroll container for smooth GPU-composited scrolling.
-- Verified with an automated Vitest suite (\`src/__tests__/inferenceLogsOptimization.test.tsx\`, 7/7 total tests passing) confirming Immer reference preservation, \`< 40\` mounted DOM rows for 3,000 records, accurate search filtering, and row flag callback wiring.
-
-![Optimized Virtualized Inference Logs UI](screenshots/after/01-app-inference-logs.png)
-
----
+- **\`React.memo\` with custom comparator:** Extracted \`InferenceLogRow\` comparing record reference identity, callback stability, and row coordinates. Because Redux Toolkit uses Immer, toggling one record mutates only that single reference. Also memoized \`StatCard\`, \`Badge\`, \`Panel\`, and sibling presenters/cards.
+- **\`useMemo\` and timestamp cache:** Memoized \`filteredRecords\`, \`sortedRecords\`, KPI/P95 stats, \`listData\`, and conditional chart aggregation. Cached formatted timestamps in a \`Map<string, string>\` (\`formatLogTimestamp\`).
+- **\`useCallback\` and \`useDeferredValue\`:** Stabilized all dispatch and navigation handlers across \`App.tsx\` and all 6 route containers; deferred search filtering for responsive typing.
+- **List virtualization (\`react-window\`):** Replaced the HTML \`<table>\` with a CSS Grid header and \`FixedSizeList\` (\`height=580\`, \`itemSize=58\`, \`overscanCount=5\`), mounting only **15 rows** in the DOM. Verified by Vitest (\`7/7\` tests passing).
 
 ## 4. Loading Optimization and Code Splitting (Task 3)
 
-### 4.1 Route-Level Lazy Loading & Eliminating Barrel-Import Leaks
-In \`v1-initial\`, importing Redux slices and selectors from feature barrels (\`@/features/*/index.ts\`) pulled every container — and transitively \`recharts\` — into the main entry chunk. To eliminate this leak:
+- **Direct slice imports and route-level lazy loading:** Replaced barrel imports in \`store.ts\` and \`App.tsx\` with direct \`model/*Slice\` imports, and converted all 6 routes to \`React.lazy\` + \`<Suspense>\`.
+- **Component-level lazy chart:** Extracted the Recharts \`BarChart\` into \`InferenceAnalyticsChart.tsx\`, loaded on demand when clicking **"Show chart (Lazy)"**. This removes \`recharts-vendor\` (**420.3 KiB** raw) from initial load.
+- **Vite \`manualChunks\`:** Split vendors into \`recharts-vendor\`, \`react-vendor\`, \`redux-vendor\`, \`virtual-vendor\`, and \`icons-vendor\`, emitting **15 clean chunks** with no \`>500 kB\` warnings.
 
-1. \`src/app/store.ts\` and \`src/app/App.tsx\` were refactored to import reducers, actions, and selectors directly from \`model/*Slice\` files.
-2. All six route containers (\`InferenceLogsContainer\`, \`DashboardContainer\`, \`TelemetryContainer\`, \`EdgeNodesContainer\`, \`AlertsSettingsContainer\`, \`ProfilePanelContainer\`) were converted to \`React.lazy(() => import(...))\` inside a \`<Suspense>\` boundary.
+![Figure 3. Bundle Treemap Before (Single 676.2 KiB Chunk)](screenshots/before/04-bundle-treemap.png)
 
-### 4.2 Component-Level Lazy Loading for Heavy Charts
-The Recharts \`BarChart\` ("Model Risk & Latency Overview") was extracted into its own module (\`src/features/inferenceLogs/components/InferenceAnalyticsChart.tsx\`), lazy-loaded on demand when the user clicks **"Show chart (Lazy)"**. As a result, **\`recharts-vendor\` (${after.bundle.jsChunks[0].rawKb.toFixed(2)} KiB raw)** is **completely excluded** from initial page load!
+![Figure 4. Bundle Treemap After (15 Split Chunks)](screenshots/after/04-bundle-treemap.png)
 
-### 4.3 Rollup Manual Chunks Strategy
-\`vite.config.ts\` was updated with deterministic \`build.rollupOptions.output.manualChunks\` rules isolating stable third-party dependencies for optimal browser caching:
+## 5. Experimental Evaluation (Task 4)
 
-| Output Chunk | Raw Size | Gzip Size | Loaded on Initial Visit? |
-| :--- | ---: | ---: | :--- |
-${chunksAfterMd}
-
-*Total initial JavaScript loaded dropped from **${before.network.initialJsRawKb.toFixed(2)} KiB** (${before.network.initialJsGzipKb.toFixed(2)} KiB gzip, 1 monolithic chunk) to **${after.network.initialJsRawKb.toFixed(2)} KiB** (${after.network.initialJsGzipKb.toFixed(2)} KiB gzip, ${after.network.initialJsRequests} small parallel chunks), with zero Vite \`>500 kB\` warnings.*
-
-![Bundle Visualizer Treemap — Before (Monolithic 676 KiB)](screenshots/before/04-bundle-treemap.png)
-
-![Bundle Visualizer Treemap — After (15 Split Chunks)](screenshots/after/04-bundle-treemap.png)
-
----
-
-## 5. Experimental Evaluation and Interpretation (Task 4)
-
-### 5.1 Before vs. After Performance Comparison Table
-Percentage improvement is calculated as \`((After - Before) / Before) × 100%\`.
-
-| Performance Metric | Before (\`v1-initial\`) | After (\`v2-optimized\`) | Change (%) |
+| Metric | Before (\`v1-initial\`) | After (\`v2-optimized\`) | Change |
 | :--- | ---: | ---: | ---: |
 ${tableRowsMd}
 
-![Before vs. After Visual Comparison Summary](screenshots/comparison-summary.png)
+- **Greatest impact — List virtualization (\`react-window\`):** Cut DOM nodes by **99.3%**, JS heap by **90.5%**, TBT by **100%**, and raised scroll FPS from **33.5** to **118.7** (**+254.3%**).
+- **Code splitting (\`React.lazy\` + \`manualChunks\`):** Cut initial JS by **65.3% raw / 60.1% gzip** and eliminated all **94,311 B** of unused JS.
+- **\`React.memo\` + \`useCallback\` + Immer:** Reduced single-row Flag toggle work from **3,000 rows (215.7 ms)** to **1 row (2.1 ms)**.
+- **\`useMemo\` + \`useDeferredValue\`:** Cut 6-character search commit time from **502.0 ms** to **16.0 ms** (**-96.8%**) with **0 Long Tasks**.
 
-![Optimized Lighthouse Desktop Report (Score 99)](screenshots/after/02-lighthouse-overview.png)
+FCP (**633.8 → 623.2 ms**) and LCP (**633.8 → 947.0 ms**) remained bounded by the intentional **450 ms** simulated API latency in \`EdgeApiService\`. Total combined JS across all chunks rose slightly (+17.9 KiB) due to \`react-window\` and chunk runtime overhead, while initial downloaded JS dropped by **65.3%**.
 
-![Optimized React Profiler & CDP Breakdown](screenshots/after/05-profiler-breakdown.png)
+![Figure 5. Optimized Lighthouse Desktop Report (Score 99, TBT 0 ms)](screenshots/after/02-lighthouse-overview.png)
 
-### 5.2 Which Optimizations Produced the Greatest Impact?
-1. **List Virtualization (\`react-window\`) — Largest Overall Impact:** Eliminating 2,985 off-screen \`<tr>\` subtrees slashed DOM nodes by **99.3%** (${fmtInt(before.initialMount.totalDomNodes)} → ${fmtInt(after.initialMount.totalDomNodes)}), JS heap memory by **90.5%** (${before.initialMount.jsHeapUsedMb.toFixed(2)} → ${after.initialMount.jsHeapUsedMb.toFixed(2)} MB), Lighthouse TBT by **100%** (${fmt(before.lighthouse.tbtMs)} → 0 ms), and raised scroll throughput by **+254.3%** (${fmt(before.interactions.scroll.avgFps)} → ${fmt(after.interactions.scroll.avgFps)} FPS).
-2. **Component & Route Code Splitting (\`React.lazy\` + \`manualChunks\`) — Largest Loading Impact:** Deferring \`recharts-vendor\` (${after.bundle.jsChunks[0].rawKb.toFixed(2)} KiB raw) and secondary routes reduced initial JS by **65.3% raw / 60.1% gzip** and eliminated all **${fmtInt(before.lighthouse.unusedJsBytes)} bytes** of Lighthouse-reported unused JavaScript.
-3. **\`React.memo\` + \`useCallback\` + Immer Identity — Largest Interaction Impact:** Stabilizing callbacks and adding a custom row comparator reduced single-row Flag re-renders from **3,000 rows to exactly 1 row (-99.97%)** and commit time from **215.7 ms to 2.1 ms (-99.0%)**.
-4. **\`useMemo\` + \`useDeferredValue\` + Timestamp Cache:** Reduced typing \`"Jetson"\` across 6 keystrokes from **502.0 ms to 16.0 ms (-96.8%)** and row renders from **6,052 to 30 (-99.5%)**, eliminating all Long Tasks.
+![Figure 6. Optimized React Profiler and CDP Breakdown](screenshots/after/05-profiler-breakdown.png)
 
-### 5.3 Explaining Metrics That Changed Modestly
-- **FCP (${fmt(before.lighthouse.fcpMs)} → ${fmt(after.lighthouse.fcpMs)} ms) and LCP (${fmt(before.lighthouse.lcpMs)} → ${fmt(after.lighthouse.lcpMs)} ms):** Both versions intentionally simulate a realistic **450 ms REST API latency** in \`EdgeApiService\`. Because network fetch time dominates first paint once JS parsing is fast, code splitting primarily improved **Speed Index** (-56.0%) and **TBT** (-100%), rather than reducing the simulated 450 ms server wait. In a production deployment with cached or edge-CDN responses, the 60.1% smaller gzipped JS payload translates directly into faster FCP/LCP on slow 3G/4G networks.
-- **Total Bundle Size Across All Chunks (${before.bundle.totalJsRawKb.toFixed(2)} → ${after.bundle.totalJsRawKb.toFixed(2)} KiB raw):** Total code slightly increased by ~18 KiB (+2.7%) because \`react-window\` (~9.2 KiB) and Rollup runtime chunk glue were added — a classic, favorable trade-off since initial downloaded JS plunged by **-65.3%**.
+![Figure 7. Before vs. After Visual Comparison Summary](screenshots/comparison-summary.png)
 
----
+## 6. Trade-Offs
 
-## 6. Trade-Offs and Engineering Considerations
-
-| Trade-Off Dimension | Engineering Consideration in EdgeDrowse |
-| :--- | :--- |
-| **Code Complexity & Maintenance** | Adding \`React.memo\`, custom comparators (\`areRowPropsEqual\`), \`useCallback\`, and explicit \`model/*Slice\` imports increases cognitive overhead compared to naive barrel imports and inline functions. A single unstabilized callback breaks memoization silently unless verified by profiling/tests. |
-| **Memory & Memoization Overhead** | \`useMemo\` retains previous filtered/sorted arrays and \`timestampCache\` caches up to 10,000 formatted strings (~1 MB worst case). For 3,000 records this is negligible compared to the **55.4 MB** saved by removing 95,825 DOM nodes. |
-| **Virtualization UX Limitations** | \`FixedSizeList\` requires fixed row heights (\`58 px\`), which precludes dynamic multi-line text expansion without switching to \`VariableSizeList\` and measuring heights. Native browser \`Ctrl+F\` find-in-page cannot locate unmounted off-screen rows, making the built-in search bar essential. |
-| **HTTP Request Count vs. Caching** | Initial JS requests increased from **1** to **7** small chunks. Under HTTP/2 multiplexing this overhead is minimal, while splitting \`react-vendor\`, \`redux-vendor\`, \`icons-vendor\`, and \`virtual-vendor\` yields superior long-term browser cache hit rates across app releases. |
-| **Over-Memoization Risk** | Blindly wrapping trivial components in \`React.memo\` adds shallow-comparison CPU cost with no benefit. Memoization in EdgeDrowse was targeted strictly at profiled hot paths (\`InferenceLogRow\`, heavy presenters, and analytical aggregations). |
-
----
+- **Code complexity:** Custom memo comparators, \`useCallback\` dependencies, and direct slice imports require stricter maintenance discipline than inline handlers and barrel exports.
+- **Memory vs. DOM:** Memoized arrays and the timestamp cache add < 1 MB in JS memory — negligible compared to the **55.4 MB** saved by removing 95,825 DOM nodes.
+- **Virtualization limits:** \`FixedSizeList\` requires fixed **58 px** row heights, and native \`Ctrl+F\` cannot find unmounted off-screen rows, making the built-in search bar essential.
+- **HTTP requests vs. caching:** Initial JS requests rose from 1 to 7 small chunks, offset by HTTP/2 multiplexing and better long-term vendor caching.
 
 ## 7. Conclusion
 
-By combining systematic baseline profiling (Task 1) with targeted rendering optimizations (Task 2) and granular code splitting (Task 3), **EdgeDrowse**'s 3,000-record **Inference Logs** module achieved transformative, empirically verified gains across every core metric:
-
-- **Lighthouse Performance Score:** **69 → 99 (+30 points, +43.5%)**
-- **Total Blocking Time:** **1,141.2 ms → 0 ms (-100.0%)**
-- **DOM Nodes:** **96,487 → 662 (-99.3%)** | **JS Heap:** **61.2 MB → 5.79 MB (-90.5%)**
-- **Initial JS Payload:** **676.2 KiB → 234.89 KiB (-65.3% raw / -60.1% gzip)**
-- **Single-Row Update Cost:** **3,000 rows (215.7 ms) → 1 row (2.1 ms, -99.0%)**
-- **Scroll Smoothness:** **33.5 FPS → 118.7 FPS (+254.3%)**
-
-All optimizations preserve the modular architecture, TypeScript strictness, and full functional behavior of Assignment 1 while passing 7/7 automated Vitest tests. Both the unoptimized baseline (\`v1-initial\`) and optimized release (\`v2-optimized\`) are preserved as clean Git tags for independent inspection and reproduction.
+Profiling-driven optimization raised **EdgeDrowse**'s Lighthouse Performance Score from **69 to 99**, eliminated TBT (**0 ms**) and Long Tasks, cut DOM nodes by **99.3%**, JS heap by **90.5%**, initial JS by **65.3%**, and single-row update time by **99.0%** (1 row in **2.1 ms**), while maintaining **118.7 FPS** scrolling and passing all **7/7** automated tests.
 `;
 }
 
-// ---------- DOCX Helpers ----------
-const COLOR_PRIMARY = '22252A';
-const COLOR_ACCENT = '36506B';
-const COLOR_MUTED = '666873';
-const COLOR_GREEN = '255A47';
-const COLOR_HEADER_BG = '22252A';
-const COLOR_ZEBRA = 'F4F4F0';
-const COLOR_BORDER = 'D4D4CE';
+// ---------- DOCX Helpers (Times New Roman 12pt, clean academic style) ----------
+const FONT = 'Times New Roman';
+const COLOR_BLACK = '000000';
+const COLOR_BORDER = '999999';
+const COLOR_HEADER_BG = 'EFEFEF';
+const COLOR_ZEBRA = 'F8F8F8';
 
-function cell(text, opts = {}) {
-  const {
-    bold = false,
-    color = '18181B',
-    bg = undefined,
-    align = AlignmentType.LEFT,
-    size = 18,
-    widthPct = undefined,
-  } = opts;
-  return new TableCell({
-    width: widthPct ? { size: widthPct, type: WidthType.PERCENTAGE } : undefined,
-    shading: bg ? { type: ShadingType.CLEAR, color: 'auto', fill: bg } : undefined,
-    margins: { top: 80, bottom: 80, left: 110, right: 110 },
-    borders: {
-      top: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
-      bottom: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
-      left: { style: BorderStyle.NONE },
-      right: { style: BorderStyle.NONE },
-    },
-    children: [
-      new Paragraph({
-        alignment: align,
-        spacing: { before: 0, after: 0 },
-        children: [new TextRun({ text, bold, color, size, font: 'Calibri' })],
-      }),
-    ],
-  });
-}
-
-function makeTable(headers, rows, widthsPct, alignments) {
-  return new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    rows: [
-      new TableRow({
-        tableHeader: true,
-        children: headers.map((h, i) =>
-          cell(h, {
-            bold: true,
-            color: 'FFFFFF',
-            bg: COLOR_HEADER_BG,
-            align: alignments?.[i] ?? AlignmentType.LEFT,
-            size: 17,
-            widthPct: widthsPct?.[i],
-          })
-        ),
-      }),
-      ...rows.map((r, rIdx) =>
-        new TableRow({
-          children: r.map((val, cIdx) =>
-            cell(val, {
-              bold: cIdx === 0 || (cIdx === r.length - 1 && String(val).includes('%')),
-              color:
-                cIdx === r.length - 1 && (String(val).startsWith('-') || String(val).startsWith('+'))
-                  ? COLOR_GREEN
-                  : '18181B',
-              bg: rIdx % 2 === 1 ? COLOR_ZEBRA : undefined,
-              align: alignments?.[cIdx] ?? AlignmentType.LEFT,
-              size: 16.5,
-              widthPct: widthsPct?.[cIdx],
-            })
-          ),
-        })
-      ),
-    ],
-  });
-}
-
-function h1(text) {
+function h1(text, spaceBefore = 180) {
   return new Paragraph({
     heading: HeadingLevel.HEADING_1,
-    spacing: { before: 240, after: 100 },
-    border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: COLOR_ACCENT, space: 3 } },
+    spacing: { before: spaceBefore, after: 80, line: 276 },
     children: [
-      new TextRun({ text, bold: true, size: 28, color: COLOR_PRIMARY, font: 'Calibri' }),
+      new TextRun({ text, bold: true, size: 28, color: COLOR_BLACK, font: FONT }), // 14pt bold
     ],
   });
 }
 
-function h2(text) {
+function p(text, opts = {}) {
   return new Paragraph({
-    heading: HeadingLevel.HEADING_2,
-    spacing: { before: 160, after: 60 },
-    children: [
-      new TextRun({ text, bold: true, size: 22, color: COLOR_ACCENT, font: 'Calibri' }),
-    ],
-  });
-}
-
-function body(text, opts = {}) {
-  return new Paragraph({
-    spacing: { before: 40, after: 90, line: 260 },
+    alignment: opts.align ?? AlignmentType.JUSTIFIED,
+    spacing: { before: opts.before ?? 0, after: opts.after ?? 90, line: 276 },
     children: [
       new TextRun({
         text,
-        size: 19.5,
-        color: opts.color ?? '222226',
+        size: opts.size ?? 24, // 12pt
         bold: opts.bold ?? false,
         italics: opts.italics ?? false,
-        font: 'Calibri',
+        color: COLOR_BLACK,
+        font: FONT,
       }),
+    ],
+  });
+}
+
+function metaLine(label, value) {
+  return new Paragraph({
+    alignment: AlignmentType.LEFT,
+    spacing: { before: 0, after: 35, line: 260 },
+    children: [
+      new TextRun({ text: label, bold: true, size: 24, color: COLOR_BLACK, font: FONT }),
+      new TextRun({ text: value, size: 24, color: COLOR_BLACK, font: FONT }),
     ],
   });
 }
 
 function bullet(label, text) {
   return new Paragraph({
+    alignment: AlignmentType.JUSTIFIED,
     bullet: { level: 0 },
-    spacing: { before: 20, after: 55, line: 250 },
+    spacing: { before: 15, after: 65, line: 270 },
     children: [
-      new TextRun({ text: label, bold: true, size: 19, color: COLOR_PRIMARY, font: 'Calibri' }),
-      new TextRun({ text, size: 19, color: '27272A', font: 'Calibri' }),
+      new TextRun({ text: label, bold: true, size: 24, color: COLOR_BLACK, font: FONT }),
+      new TextRun({ text, size: 24, color: COLOR_BLACK, font: FONT }),
     ],
   });
 }
 
-function codeBlock(code) {
-  return new Paragraph({
-    shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'F1F2EE' },
-    border: {
-      left: { style: BorderStyle.SINGLE, size: 16, color: COLOR_ACCENT, space: 8 },
-    },
-    spacing: { before: 60, after: 110, line: 240 },
-    indent: { left: 160, right: 120 },
-    children: [
-      new TextRun({ text: code, size: 16.5, font: 'Consolas', color: '1F2937' }),
-    ],
-  });
-}
-
-function imgParagraph(relPath, widthPx, heightPx, caption) {
+// Standalone centered full-width image (NOT inside any table!)
+function figure(relPath, caption, widthPx = 592, heightPx = 370) {
   const fullPath = path.join(docsDir, relPath);
   const data = fs.readFileSync(fullPath);
   return [
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 80, after: 35 },
+      spacing: { before: 80, after: 45 },
       children: [
         new ImageRun({
           data,
@@ -740,92 +499,90 @@ function imgParagraph(relPath, widthPx, heightPx, caption) {
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 0, after: 110 },
+      spacing: { before: 0, after: 140 },
       children: [
         new TextRun({
           text: caption,
           italics: true,
-          size: 16,
-          color: COLOR_MUTED,
-          font: 'Calibri',
+          size: 21, // 10.5pt italic
+          color: '333333',
+          font: FONT,
         }),
       ],
     }),
   ];
 }
 
-function sideBySideImages(leftRel, rightRel, caption, w = 298, h = 186) {
-  const leftData = fs.readFileSync(path.join(docsDir, leftRel));
-  const rightData = fs.readFileSync(path.join(docsDir, rightRel));
-  return [
-    new Table({
-      width: { size: 100, type: WidthType.PERCENTAGE },
-      borders: {
-        top: { style: BorderStyle.NONE },
-        bottom: { style: BorderStyle.NONE },
-        left: { style: BorderStyle.NONE },
-        right: { style: BorderStyle.NONE },
-        insideHorizontal: { style: BorderStyle.NONE },
-        insideVertical: { style: BorderStyle.NONE },
-      },
-      rows: [
+function tableCell(text, opts = {}) {
+  return new TableCell({
+    width: opts.widthPct ? { size: opts.widthPct, type: WidthType.PERCENTAGE } : undefined,
+    shading: opts.bg ? { type: ShadingType.CLEAR, color: 'auto', fill: opts.bg } : undefined,
+    margins: { top: 55, bottom: 55, left: 90, right: 90 },
+    borders: {
+      top: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+      bottom: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+      left: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+      right: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER },
+    },
+    children: [
+      new Paragraph({
+        alignment: opts.align ?? AlignmentType.LEFT,
+        spacing: { before: 0, after: 0, line: 230 },
+        children: [
+          new TextRun({
+            text,
+            bold: opts.bold ?? false,
+            size: 21, // 10.5pt TNR inside the single table
+            color: COLOR_BLACK,
+            font: FONT,
+          }),
+        ],
+      }),
+    ],
+  });
+}
+
+function buildComparisonTable() {
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+      new TableRow({
+        tableHeader: true,
+        children: [
+          tableCell('Metric', { bold: true, bg: COLOR_HEADER_BG, widthPct: 37 }),
+          tableCell('Before (v1-initial)', { bold: true, bg: COLOR_HEADER_BG, align: AlignmentType.RIGHT, widthPct: 21 }),
+          tableCell('After (v2-optimized)', { bold: true, bg: COLOR_HEADER_BG, align: AlignmentType.RIGHT, widthPct: 21 }),
+          tableCell('Change', { bold: true, bg: COLOR_HEADER_BG, align: AlignmentType.RIGHT, widthPct: 21 }),
+        ],
+      }),
+      ...comparisonRows.map((r, i) =>
         new TableRow({
           children: [
-            new TableCell({
-              width: { size: 50, type: WidthType.PERCENTAGE },
-              margins: { top: 20, bottom: 20, left: 0, right: 60 },
-              children: [
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  children: [
-                    new ImageRun({ data: leftData, transformation: { width: w, height: h } }),
-                  ],
-                }),
-              ],
-            }),
-            new TableCell({
-              width: { size: 50, type: WidthType.PERCENTAGE },
-              margins: { top: 20, bottom: 20, left: 60, right: 0 },
-              children: [
-                new Paragraph({
-                  alignment: AlignmentType.CENTER,
-                  children: [
-                    new ImageRun({ data: rightData, transformation: { width: w, height: h } }),
-                  ],
-                }),
-              ],
-            }),
+            tableCell(r.metric, { bg: i % 2 === 1 ? COLOR_ZEBRA : undefined, widthPct: 37 }),
+            tableCell(r.before, { bg: i % 2 === 1 ? COLOR_ZEBRA : undefined, align: AlignmentType.RIGHT, widthPct: 21 }),
+            tableCell(r.after, { bold: true, bg: i % 2 === 1 ? COLOR_ZEBRA : undefined, align: AlignmentType.RIGHT, widthPct: 21 }),
+            tableCell(r.delta, { bold: true, bg: i % 2 === 1 ? COLOR_ZEBRA : undefined, align: AlignmentType.RIGHT, widthPct: 21 }),
           ],
-        }),
-      ],
-    }),
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 25, after: 100 },
-      children: [
-        new TextRun({ text: caption, italics: true, size: 16, color: COLOR_MUTED, font: 'Calibri' }),
-      ],
-    }),
-  ];
+        })
+      ),
+    ],
+  });
 }
 
 async function buildDocx() {
-  const chunkRows = after.bundle.jsChunks.slice(0, 10).map((c) => {
-    const init = after.network.chunks.some((n) => n.chunk === c.name);
-    return [c.name, `${c.rawKb.toFixed(2)} KiB`, `${c.gzipKb.toFixed(2)} KiB`, init ? 'Yes (Initial)' : 'No (Lazy)'];
-  });
-
   const doc = new Document({
     styles: {
       default: {
-        document: { run: { font: 'Calibri', size: 19.5, color: '18181B' } },
+        document: {
+          run: { font: FONT, size: 24, color: COLOR_BLACK },
+        },
       },
     },
     sections: [
       {
         properties: {
           page: {
-            margin: { top: 720, right: 720, bottom: 720, left: 720 },
+            margin: { top: 1080, right: 1080, bottom: 1080, left: 1080 }, // 0.75 in
           },
         },
         headers: {
@@ -833,14 +590,13 @@ async function buildDocx() {
             children: [
               new Paragraph({
                 alignment: AlignmentType.RIGHT,
-                border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER } },
                 spacing: { after: 60 },
                 children: [
                   new TextRun({
-                    text: 'EdgeDrowse  |  Assignment 2 — Frontend Performance Profiling & Optimization',
-                    size: 16,
-                    color: COLOR_MUTED,
-                    font: 'Calibri',
+                    text: 'EdgeDrowse — Assignment 2 Report',
+                    size: 20,
+                    color: '555555',
+                    font: FONT,
                   }),
                 ],
               }),
@@ -852,217 +608,207 @@ async function buildDocx() {
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                border: { top: { style: BorderStyle.SINGLE, size: 4, color: COLOR_BORDER } },
                 spacing: { before: 60 },
                 children: [
-                  new TextRun({ text: 'Advanced Frontend  ·  Page ', size: 16, color: COLOR_MUTED, font: 'Calibri' }),
-                  new TextRun({ children: [PageNumber.CURRENT], size: 16, color: COLOR_MUTED, font: 'Calibri' }),
-                  new TextRun({ text: ' of ', size: 16, color: COLOR_MUTED, font: 'Calibri' }),
-                  new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, color: COLOR_MUTED, font: 'Calibri' }),
+                  new TextRun({ text: 'Page ', size: 20, color: '555555', font: FONT }),
+                  new TextRun({ children: [PageNumber.CURRENT], size: 20, color: '555555', font: FONT }),
+                  new TextRun({ text: ' of ', size: 20, color: '555555', font: FONT }),
+                  new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 20, color: '555555', font: FONT }),
                 ],
               }),
             ],
           }),
         },
         children: [
-          // Title Banner
+          // ---------- PAGE 1: Title + Sections 1 & 2 ----------
           new Paragraph({
-            spacing: { before: 40, after: 40 },
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 40, after: 120, line: 280 },
             children: [
               new TextRun({
-                text: 'ASTANA IT UNIVERSITY  ·  ADVANCED FRONTEND',
+                text: 'Performance Profiling and Optimization of a Data-Intensive Frontend Application',
                 bold: true,
-                size: 18,
-                color: COLOR_ACCENT,
-                font: 'Calibri',
+                size: 32, // 16pt bold
+                color: COLOR_BLACK,
+                font: FONT,
               }),
             ],
           }),
+          metaLine('Course: ', 'Advanced Frontend (Assignment 2)'),
+          metaLine('Application: ', 'EdgeDrowse (React 18, TypeScript, Redux Toolkit, Vite, react-window)'),
+          metaLine('Git Versions: ', 'v1-initial (branch initial) vs. v2-optimized (branches optimized / master)'),
+          metaLine('Date: ', 'December 20, 2026'),
           new Paragraph({
-            spacing: { before: 20, after: 80 },
-            children: [
-              new TextRun({
-                text: 'Technical Report: Performance Profiling and Optimization of a Data-Intensive Frontend Application',
-                bold: true,
-                size: 40,
-                color: COLOR_PRIMARY,
-                font: 'Calibri',
-              }),
-            ],
+            spacing: { before: 60, after: 60 },
+            border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: COLOR_BLACK } },
+            children: [],
           }),
-          new Paragraph({
-            spacing: { before: 0, after: 140 },
-            border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: COLOR_PRIMARY } },
-            children: [
-              new TextRun({
-                text: 'Assignment 2  ·  EdgeDrowse (React 18 + TypeScript + Redux Toolkit + Vite + react-window)',
-                size: 21,
-                color: COLOR_MUTED,
-                font: 'Calibri',
-              }),
-            ],
-          }),
-          makeTable(
-            ['Field', 'Details'],
-            [
-              ['Application', 'EdgeDrowse Analytics SPA — 3,000-Record Inference Logs Data Grid'],
-              ['Aligned Dissertation Topic', 'Intelligent methods for edge-based time series analysis for drowsiness detection'],
-              ['Repository Versions', 'v1-initial (branch: initial) vs. v2-optimized (branches: optimized / master)'],
-              ['Author / Date', 'master367  ·  December 20, 2026'],
-            ],
-            [30, 70]
+
+          h1('1. Purpose and Setup', 120),
+          p(
+            'Building on the modular EdgeDrowse application from Assignment 1, this assignment identifies and resolves rendering and loading bottlenecks in a data-intensive interface. A new Inference Logs module (src/features/inferenceLogs/) processes, searches, filters, sorts, flags, and charts 3,000 deterministic edge inference records modeled on published drowsiness datasets (NTHU-DDD, DROZY, UTA-RLDD): EAR, PERCLOS, head pitch, HRV RMSSD, EEG Theta/Alpha ratio, drowsiness score, and inference latency.'
+          ),
+          p(
+            'Both v1-initial and v2-optimized were measured under identical conditions against production Vite preview builds in Google Chrome (1440×900, 2× DPR) using Lighthouse 12.8.2 (Desktop), Chrome DevTools Protocol (JS heap, network transfer, scroll FPS, Long Tasks), the React 18 Profiler API (react-dom/profiling), and rollup-plugin-visualizer.'
           ),
 
-          // Section 1
-          h1('1. Introduction and Experimental Setup'),
-          body(
-            'Building directly on top of the modular EdgeDrowse Single Page Application (SPA) delivered in Assignment 1, this assignment diagnoses and eliminates concrete rendering and loading bottlenecks in a data-intensive analytical interface. A new autonomous domain module — Inference Logs (src/features/inferenceLogs/) — was implemented to store, search, filter, sort, flag, and chart 3,000 historical edge inference records, exceeding the 2,000-record requirement.'
-          ),
-          body(
-            'To guarantee reproducible Before-vs-After measurements without network flakiness or external API rate limits, the dataset is deterministically generated in src/shared/api/mockDatabase.ts (generateInferenceLogsDataset(3000)) anchored to a fixed UTC timestamp (2026-12-20T12:00:00Z). Feature ranges reflect published open-source drowsiness benchmarks (NTHU-DDD, DROZY, UTA-RLDD): EAR (0.09–0.39), PERCLOS (2%–74%), head pitch (-8° to 29°), HRV RMSSD (15–70 ms), EEG Theta/Alpha (0.52–2.85), drowsiness score (0.04–0.99), and quantized model inference latency (1.6–28 ms).'
-          ),
-          h2('1.1 Controlled Profiling Methodology'),
-          body(
-            'Both v1-initial and v2-optimized were measured using the identical automated script scripts/profile-app.mjs against production Vite preview builds served at http://127.0.0.1:4173/ in real Google Chrome (1440×900, 2× DPR):'
-          ),
-          bullet('Lighthouse 12.8.2 (Desktop): ', 'Performance Score, FCP, LCP, TBT, CLS, Speed Index, main-thread work, unused JS bytes, and DOM size audit.'),
-          bullet('Chrome DevTools Protocol (CDP): ', 'JSHeapUsedSize, Network initial JS decoded/transfer bytes, and Tracing.start frame & Long Task traces.'),
-          bullet('React 18 Profiler API: ', 'Conditional PROFILE=true build aliasing react-dom/client to react-dom/profiling to record authentic actualDuration, baseDuration, commit counts, and row render counts.'),
-          bullet('Rollup Plugin Visualizer: ', 'Raw, gzip, and brotli treemap analysis generated via ANALYZE=true npm run build.'),
-
-          // Page break for clean visual flow
-          new Paragraph({ children: [new PageBreak()] }),
-
-          // Section 2
           h1('2. Initial Performance Analysis (Task 1 — v1-initial)'),
-          body(
-            'The baseline v1-initial build intentionally captures common React performance anti-patterns without any artificial delays. Mounting all 3,000 rows in a flat HTML <table> inflated the DOM to 96,487 nodes and 61.20 MB of JS heap, pulling the Lighthouse Performance Score down to 69 / 100 with 1,141.2 ms of Total Blocking Time (TBT) and 2,877.9 ms of main-thread work. Typing "Jetson" triggered 6,052 row renders (502.0 ms commit time, 3 Long Tasks), and toggling Flag on a single row re-rendered all 3,000 rows (215.7 ms, 1 Long Task). Programmatic scrolling averaged only 33.5 FPS.'
+          p(
+            'The unoptimized baseline achieved a Lighthouse Performance Score of 69 / 100 with 1,141.2 ms Total Blocking Time (TBT), 2,877.9 ms of main-thread work, and 94,311 bytes of unused JavaScript. Profiling pinpointed four primary bottlenecks:'
           ),
-          makeTable(
-            ['Component / Module', 'Identified Bottleneck', 'Measured Baseline Impact'],
-            [
-              ['InferenceLogsPresenter.tsx', 'Unvirtualized <table> mounting 3,000 rows to DOM', '96,487 DOM nodes; 61.2 MB heap; 33.5 FPS'],
-              ['InferenceLogsPresenter.tsx', 'Inline filter, sort, P95 latency, and chart aggregation', '833.0 ms mount / 502.0 ms search commits'],
-              ['InferenceLogsPresenter.tsx', 'Inline new Date().toLocaleString() per row/render', 'Repeated formatting CPU overhead (3,000×/render)'],
-              ['Row JSX, Badge, StatCard', 'No React.memo boundary; inline arrow callbacks', '1 flag click re-renders all 3,000 rows (215.7 ms)'],
-              ['App.tsx & store.ts', 'Static barrel imports bundling Recharts eagerly', '676.2 KiB 1-chunk bundle; 94,311 B unused JS'],
-            ],
-            [27, 40, 33]
+          bullet(
+            'Unvirtualized 3,000-row table (InferenceLogsPresenter.tsx): ',
+            'Rendering all 3,000 rows directly as HTML <tr> elements produced 96,487 DOM nodes and 61.20 MB of JS heap, dropping scroll performance to 33.5 FPS.'
           ),
-          ...sideBySideImages(
+          bullet(
+            'Inline calculations without memoization: ',
+            'Filtering, sorting, P95 latency, chart aggregation, and new Date().toLocaleString() executed on every render (833.0 ms mount, 502.0 ms search).'
+          ),
+          bullet(
+            'Missing React.memo and useCallback: ',
+            'Inline arrow handlers and unmemoized rows caused a single Flag button click to re-render all 3,000 rows (215.7 ms commit time, 1 Long Task).'
+          ),
+          bullet(
+            'Monolithic initial bundle (App.tsx, store.ts): ',
+            'Static imports from feature barrel files bundled Recharts eagerly into a single 676.2 KiB raw (192.2 KiB gzip) JavaScript file.'
+          ),
+
+          // ---------- PAGE 2: Baseline Figures 1 & 2 ----------
+          new Paragraph({ children: [new PageBreak()] }),
+          ...figure(
             'screenshots/before/02-lighthouse-overview.png',
+            'Figure 1. Baseline Lighthouse Desktop Report (v1-initial): Performance Score 69, TBT 1,140 ms.'
+          ),
+          ...figure(
             'screenshots/before/05-profiler-breakdown.png',
-            'Figure 1. Baseline (v1-initial) Lighthouse Desktop Report (Score 69, TBT 1,140 ms) and React <Profiler> / CDP Breakdown.'
+            'Figure 2. Baseline React Profiler & CDP Breakdown: 96,487 DOM nodes, 3,000 rows re-rendered on 1 Flag click (215.7 ms), 33.5 FPS.'
           ),
 
-          // Section 3
-          h1('3. Rendering Optimization Techniques (Task 2)'),
-          body(
-            'Four complementary rendering optimizations were implemented on branch optimized to decouple UI responsiveness from dataset size:'
-          ),
-          bullet('React.memo with Custom Comparator: ', 'Extracted InferenceLogRow wrapped in React.memo with areRowPropsEqual comparing record reference identity (prev.data.records[index] === next.data.records[index]), callback stability, and row coordinates. Because Redux Toolkit uses Immer, toggling one record mutates only that single reference. Shared primitives (StatCard, Badge, Panel) and sibling presenters/cards (DashboardPresenter, TelemetryPresenter, EdgeNodeCard, AlertItem) were also memoized.'),
-          bullet('useMemo & Timestamp Formatting Cache: ', 'Wrapped filteredRecords, sortedRecords, KPI/P95 latency statistics, listData, and conditional modelChartData (computed only when the chart panel is expanded) in useMemo. Added a Map<string, string> cache (formatLogTimestamp) in utils/formatters.ts so toLocaleString() executes once per unique timestamp.'),
-          bullet('useCallback & useDeferredValue: ', 'Stabilized all dispatch and navigation callbacks across App.tsx and all 6 route containers with useCallback, preventing memoization invalidation. Applied useDeferredValue(searchQuery) so typing stays responsive while filtering yields to higher-priority updates.'),
-          bullet('List Virtualization (react-window): ', 'Replaced the 3,000-row HTML <table> with a synchronized CSS Grid header and FixedSizeList (height=580, itemSize=58, overscanCount=5), mounting only 15 DOM rows regardless of total dataset size. Added CSS contain: layout style and will-change: transform for GPU-accelerated scrolling.'),
-          codeBlock(
-            'function areRowPropsEqual(prev, next) {\n  return (\n    prev.data.records[prev.index] === next.data.records[next.index] &&\n    prev.data.onToggleFlag === next.data.onToggleFlag &&\n    prev.data.onInspectNode === next.data.onInspectNode &&\n    prev.style.top === next.style.top && prev.style.height === next.style.height\n  );\n}'
-          ),
-          body(
-            'Automated verification in src/__tests__/inferenceLogsOptimization.test.tsx (7/7 Vitest tests passing) confirms that toggleLogFlag preserves object identity for untouched records, fewer than 40 row DOM nodes mount for 3,000 records, search filtering stays exact, and flag actions target the correct record ID.'
-          ),
-
+          // ---------- PAGE 3: Sections 3 & 4 ----------
           new Paragraph({ children: [new PageBreak()] }),
-
-          // Figure of Optimized App
-          ...imgParagraph(
-            'screenshots/after/01-app-inference-logs.png',
-            560,
-            350,
-            'Figure 2. Optimized EdgeDrowse Inference Logs view (v2-optimized): 3,000 records virtualized to 15 mounted DOM rows, lazy Recharts chart collapsed by default.'
+          h1('3. Rendering Optimizations (Task 2)', 40),
+          p(
+            'Four targeted React optimizations were implemented on branch optimized to decouple interaction latency from dataset size:'
+          ),
+          bullet(
+            'React.memo with custom comparator: ',
+            'Extracted InferenceLogRow wrapped in React.memo with areRowPropsEqual comparing record reference identity (prev.data.records[i] === next.data.records[i]), callback references, and row coordinates. Because Redux Toolkit uses Immer, toggling one record creates a new reference only for that record while keeping the other 2,999 untouched. StatCard, Badge, Panel, and sibling presenters/cards were also memoized.'
+          ),
+          bullet(
+            'useMemo and timestamp cache: ',
+            'Wrapped filtering, sorting, KPI/P95 latency computation, listData, and conditional chart aggregation (skipped when collapsed) in useMemo. Added a module-level Map<string, string> cache (formatLogTimestamp) so toLocaleString() runs once per unique timestamp.'
+          ),
+          bullet(
+            'useCallback and useDeferredValue: ',
+            'Stabilized dispatch and navigation callbacks across App.tsx and all six route containers with useCallback so memo boundaries are not invalidated. Wrapped searchQuery with useDeferredValue so typing remains responsive under load.'
+          ),
+          bullet(
+            'List virtualization (react-window): ',
+            'Replaced the 3,000-row HTML <table> with a synchronized CSS Grid header and FixedSizeList (height 580 px, itemSize 58 px, overscanCount 5), mounting only 15 DOM rows at a time. Automated Vitest tests (7/7 passing) verify Immer identity preservation, < 40 mounted rows, search filtering, and flag callbacks.'
           ),
 
-          // Section 4
           h1('4. Loading Optimization and Code Splitting (Task 3)'),
-          body(
-            'In v1-initial, importing reducers and selectors from feature index.ts barrels caused Rollup to pull all route containers — and transitively Recharts — into a single 676.2 KiB JS bundle. Three structural changes resolved this loading bottleneck:'
+          p(
+            'Three changes removed unnecessary code from the initial critical path and split the application into cacheable chunks:'
           ),
-          bullet('Eliminating Barrel-Import Leaks: ', 'Refactored src/app/store.ts and src/app/App.tsx to import reducers, actions, and selectors directly from model/*Slice modules instead of barrel files.'),
-          bullet('Route-Level React.lazy + Suspense: ', 'Converted all six route containers (InferenceLogsContainer, DashboardContainer, TelemetryContainer, EdgeNodesContainer, AlertsSettingsContainer, ProfilePanelContainer) to dynamic imports wrapped in <Suspense>.'),
-          bullet('Component-Level Lazy Analytics Chart: ', 'Extracted the Recharts BarChart into InferenceAnalyticsChart.tsx, lazy-loaded only when clicking "Show chart (Lazy)". This completely removes recharts-vendor (420.30 KiB raw) from the initial landing request.'),
-          bullet('Vite manualChunks Strategy: ', 'Split stable third-party dependencies into dedicated cacheable chunks: recharts-vendor, react-vendor, redux-vendor, virtual-vendor, and icons-vendor. Vite emitted 15 clean chunks with zero >500 kB warnings.'),
-          makeTable(
-            ['Top Output Chunks (v2-optimized)', 'Raw Size', 'Gzip Size', 'Initial Load?'],
-            chunkRows,
-            [44, 18, 18, 20],
-            [AlignmentType.LEFT, AlignmentType.RIGHT, AlignmentType.RIGHT, AlignmentType.CENTER]
+          bullet(
+            'Direct slice imports and route-level lazy loading: ',
+            'Refactored store.ts and App.tsx to import reducers, actions, and selectors directly from model/*Slice modules instead of feature barrels, and wrapped all six route containers in React.lazy() with <Suspense>.'
           ),
-          ...sideBySideImages(
+          bullet(
+            'Component-level lazy analytics chart: ',
+            'Extracted the Recharts BarChart into InferenceAnalyticsChart.tsx, loaded on demand when clicking "Show chart (Lazy)". This completely removes recharts-vendor (420.3 KiB raw) from the initial landing request.'
+          ),
+          bullet(
+            'Vite manualChunks configuration: ',
+            'Configured Rollup to separate recharts-vendor, react-vendor, redux-vendor, virtual-vendor, and icons-vendor, producing 15 clean chunks with zero >500 kB build warnings.'
+          ),
+
+          // ---------- PAGE 4: Bundle Treemap Figures 3 & 4 ----------
+          new Paragraph({ children: [new PageBreak()] }),
+          ...figure(
             'screenshots/before/04-bundle-treemap.png',
+            'Figure 3. Bundle Visualizer Treemap Before (v1-initial): single monolithic 676.2 KiB JS chunk including Recharts.'
+          ),
+          ...figure(
             'screenshots/after/04-bundle-treemap.png',
-            'Figure 3. Rollup Bundle Visualizer Treemap: monolithic 676.2 KiB bundle (left) vs. 15 split chunks isolating recharts-vendor (right).'
+            'Figure 4. Bundle Visualizer Treemap After (v2-optimized): 15 split chunks with recharts-vendor isolated for lazy loading.'
           ),
 
+          // ---------- PAGE 5: Section 5 + THE ONLY TABLE ----------
           new Paragraph({ children: [new PageBreak()] }),
+          h1('5. Experimental Evaluation (Task 4)', 40),
+          p(
+            'Table 1 compares key performance metrics measured identically before and after optimization, with percentage change calculated as ((After - Before) / Before) × 100%.'
+          ),
+          p('Table 1. Before-and-After Performance Comparison (3,000 Records)', {
+            bold: true,
+            align: AlignmentType.LEFT,
+            after: 50,
+            before: 40,
+          }),
+          buildComparisonTable(),
 
-          // Section 5
-          h1('5. Experimental Evaluation and Interpretation (Task 4)'),
-          body(
-            'Table 3 summarizes all 16 performance metrics captured under identical desktop conditions before and after optimization, along with exact percentage changes ((After - Before) / Before × 100%).'
+          p('Impact Ranking:', { bold: true, before: 120, after: 40, align: AlignmentType.LEFT }),
+          bullet(
+            '1. List virtualization (react-window): ',
+            'Produced the largest overall gain, cutting DOM nodes by 99.3%, JS heap by 90.5%, TBT by 100%, and raising scroll speed from 33.5 FPS to 118.7 FPS (+254.3%).'
           ),
-          makeTable(
-            ['Metric', 'Before (v1-initial)', 'After (v2-optimized)', 'Improvement'],
-            comparisonRows.map((r) => [r.metric, r.before, r.after, r.delta]),
-            [35, 22, 22, 21],
-            [AlignmentType.LEFT, AlignmentType.RIGHT, AlignmentType.RIGHT, AlignmentType.RIGHT]
+          bullet(
+            '2. Code splitting (React.lazy + manualChunks): ',
+            'Cut initial JS loaded by 65.3% raw / 60.1% gzip and eliminated all 94,311 bytes of unused JS.'
           ),
-          ...imgParagraph(
-            'screenshots/comparison-summary.png',
-            585,
-            365,
-            'Figure 4. Visual Before-vs-After summary across Lighthouse, TBT, DOM size, initial JS payload, interaction commit time, and scroll FPS.'
+          bullet(
+            '3. React.memo + useCallback + Immer: ',
+            'Reduced single-row Flag toggle work from 3,000 rows (215.7 ms) to 1 row (2.1 ms, -99.0% time / -99.97% rows).'
+          ),
+          bullet(
+            '4. useMemo + useDeferredValue: ',
+            'Reduced 6-character search commit time from 502.0 ms to 16.0 ms (-96.8%) with zero Long Tasks.'
+          ),
+          p(
+            'FCP (633.8 ms to 623.2 ms) and LCP (633.8 ms to 947.0 ms) stayed bounded by the intentional 450 ms simulated API delay in EdgeApiService. Total JS across all 15 chunks grew slightly (+17.9 KiB) due to react-window and chunk runtime glue, an acceptable trade-off given the 65.3% drop in initial download.'
           ),
 
+          // ---------- PAGE 6: After Figures 5 & 6 ----------
           new Paragraph({ children: [new PageBreak()] }),
-
-          ...sideBySideImages(
-            'screenshots/before/02-lighthouse-overview.png',
+          ...figure(
             'screenshots/after/02-lighthouse-overview.png',
-            'Figure 5. Lighthouse Desktop Audit side-by-side: Score 69 with 1,140 ms TBT (left) vs. Score 99 with 0 ms TBT (right).'
+            'Figure 5. Optimized Lighthouse Desktop Report (v2-optimized): Performance Score 99, TBT 0 ms.'
           ),
-          ...imgParagraph(
+          ...figure(
             'screenshots/after/05-profiler-breakdown.png',
-            560,
-            350,
-            'Figure 6. Optimized React <Profiler> & CDP Breakdown: 662 DOM nodes, 234.9 KiB initial JS, 1 row re-rendered on Flag toggle (2.10 ms), 118.7 FPS scroll, zero Long Tasks.'
+            'Figure 6. Optimized React Profiler & CDP Breakdown: 662 DOM nodes, 1 row re-rendered on 1 Flag click (2.1 ms), 118.7 FPS.'
           ),
 
-          h2('5.1 Impact Attribution'),
-          bullet('1. List Virtualization (react-window): ', 'Delivered the largest overall gain — cutting DOM nodes by 99.3% (96,487 → 662), JS heap by 90.5% (61.20 → 5.79 MB), TBT by 100% (1,141.2 → 0 ms), and raising scroll FPS by +254.3% (33.5 → 118.7 FPS).'),
-          bullet('2. Code Splitting & Lazy Chart Loading: ', 'Reduced initial JS by 65.3% raw / 60.1% gzip (676.2 → 234.89 KiB raw) and eliminated 100% of unused JS (94,311 → 0 bytes) by keeping recharts-vendor off the critical path.'),
-          bullet('3. React.memo + useCallback + Immer Identity: ', 'Slashed single-row Flag toggle work from 3,000 rows (215.7 ms) to exactly 1 row (2.1 ms, -99.0% time / -99.97% rows).'),
-          bullet('4. useMemo + useDeferredValue + Timestamp Cache: ', 'Reduced 6-character search commit time from 502.0 ms to 16.0 ms (-96.8%) and eliminated all Long Tasks across mount, search, flag, and scroll.'),
-          body(
-            'Note on FCP/LCP: Both versions intentionally simulate a 450 ms REST API delay inside EdgeApiService. Once JS parsing ceased to block the main thread, network simulation became the lower bound for FCP (623.2 ms) and LCP (947.0 ms). Total combined JS across all 15 chunks rose modestly (+2.7%, +17.9 KiB) due to react-window and Rollup chunk glue — a strongly favorable trade-off given the 65.3% reduction in initial download.'
+          // ---------- PAGE 7: Figure 7 + Trade-Offs + Conclusion ----------
+          new Paragraph({ children: [new PageBreak()] }),
+          ...figure(
+            'screenshots/comparison-summary.png',
+            'Figure 7. Visual Summary Comparing v1-initial (red) and v2-optimized (green) Across Core Metrics.'
           ),
 
-          // Section 6
-          h1('6. Trade-Offs and Architectural Considerations'),
-          makeTable(
-            ['Dimension', 'Trade-Off Analysis in EdgeDrowse'],
-            [
-              ['Code Complexity', 'Explicit React.memo comparators, useCallback dependencies, and direct model/*Slice imports raise maintenance overhead compared to barrel imports. Profiling guards prevent silent memoization regressions.'],
-              ['Memory vs. DOM Trade-Off', 'Memoized arrays and the timestamp Map cache add < 1 MB of JS memory, vastly outweighed by the 55.4 MB heap reduction achieved via DOM virtualization.'],
-              ['Virtualization UX Limits', 'FixedSizeList enforces uniform 58 px row heights and prevents native browser Ctrl+F from finding unmounted off-screen rows, making the integrated search bar mandatory.'],
-              ['Chunk Count vs. Caching', 'Initial JS requests rose from 1 to 7 small chunks. Under HTTP/2 multiplexing this latency is negligible, while isolating vendor chunks greatly improves long-term cache hit rates.'],
-              ['Over-Memoization Risk', 'Memoization was applied selectively to profiled hot paths (InferenceLogRow, data-heavy presenters, aggregations) rather than indiscriminately wrapping trivial UI atoms.'],
-            ],
-            [26, 74]
+          h1('6. Trade-Offs', 100),
+          bullet(
+            'Code complexity: ',
+            'Custom memo comparators, useCallback dependencies, and direct slice imports require stricter maintenance than inline callbacks and barrel exports.'
+          ),
+          bullet(
+            'Memory vs. DOM: ',
+            'Memoized arrays and the timestamp cache occupy under 1 MB in JS memory, far less than the 55.4 MB saved by removing 95,825 DOM nodes.'
+          ),
+          bullet(
+            'Virtualization limits: ',
+            'FixedSizeList enforces fixed 58 px row heights, and native browser Ctrl+F cannot match unmounted rows, making the built-in search input essential.'
+          ),
+          bullet(
+            'HTTP requests vs. caching: ',
+            'Initial JS requests rose from 1 to 7 small chunks, offset by HTTP/2 multiplexing and better long-term vendor caching.'
           ),
 
-          // Section 7
-          h1('7. Conclusion'),
-          body(
-            'By systematically pairing empirical profiling (Task 1) with targeted rendering optimizations (Task 2) and disciplined route-/component-level code splitting (Task 3), EdgeDrowse transformed a sluggish 3,000-record analytical table into a highly responsive application: Lighthouse Performance jumped from 69 to 99 (+30 points), TBT dropped to 0 ms, DOM nodes fell by 99.3%, JS heap shrank by 90.5%, initial JS payload dropped by 65.3%, single-row updates re-render exactly 1 row in 2.1 ms, and scrolling reached 118.7 FPS. Both v1-initial and v2-optimized remain preserved as clean Git tags with full automated test coverage (7/7 passing) and reproducible benchmark scripts.'
+          h1('7. Conclusion', 120),
+          p(
+            'Systematic profiling and targeted optimization raised EdgeDrowse’s Lighthouse Performance Score from 69 to 99, eliminated TBT (0 ms) and all Long Tasks, cut DOM nodes by 99.3%, JS heap by 90.5%, initial JS by 65.3%, and single-row update time by 99.0% (1 row in 2.1 ms), while achieving 118.7 FPS scrolling and passing all 7/7 automated tests.'
           ),
         ],
       },
@@ -1076,7 +822,6 @@ async function buildDocx() {
 }
 
 async function main() {
-  // 1. Render comparison-summary.png via Playwright + Chrome
   const compHtmlPath = path.join(benchmarksDir, 'comparison-summary.html');
   const compPngPath = path.join(screenshotsDir, 'comparison-summary.png');
   fs.writeFileSync(compHtmlPath, buildComparisonHtml(), 'utf8');
@@ -1101,12 +846,10 @@ async function main() {
   }
   console.log('[Report] Saved', compPngPath);
 
-  // 2. Write Markdown report
   const mdPath = path.join(docsDir, 'ASSIGNMENT2_REPORT.md');
   fs.writeFileSync(mdPath, buildMarkdownReport(), 'utf8');
   console.log('[Report] Saved', mdPath);
 
-  // 3. Build DOCX report
   const docxPath = await buildDocx();
   const docxStat = fs.statSync(docxPath);
   console.log(`[Report] Saved ${docxPath} (${(docxStat.size / 1024).toFixed(1)} KB)`);
