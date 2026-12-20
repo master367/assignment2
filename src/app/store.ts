@@ -1,10 +1,10 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
-import { alertsSettingsReducer } from '@/features/alertsSettings';
-import { authReducer } from '@/features/auth';
-import { dashboardReducer } from '@/features/dashboard';
-import { edgeNodesReducer } from '@/features/edgeNodes';
-import { inferenceLogsReducer } from '@/features/inferenceLogs';
-import { telemetryReducer } from '@/features/telemetry';
+import { alertsSettingsReducer } from '@/features/alertsSettings/model/alertsSettingsSlice';
+import { authReducer } from '@/features/auth/model/authSlice';
+import { dashboardReducer } from '@/features/dashboard/model/dashboardSlice';
+import { edgeNodesReducer } from '@/features/edgeNodes/model/edgeNodesSlice';
+import { inferenceLogsReducer } from '@/features/inferenceLogs/model/inferenceLogsSlice';
+import { telemetryReducer } from '@/features/telemetry/model/telemetrySlice';
 import { edgeApiService, IEdgeApiService } from '@/shared';
 
 const rootReducer = combineReducers({

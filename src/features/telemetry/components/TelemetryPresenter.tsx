@@ -48,7 +48,7 @@ const SCENARIO_LABELS: Record<StreamScenario, string> = {
   sensor_noise: 'Noisy sensor',
 };
 
-export const TelemetryPresenter: React.FC<TelemetryPresenterProps> = ({
+export const TelemetryPresenter: React.FC<TelemetryPresenterProps> = React.memo(({
   nodes,
   selectedNode,
   metrics,
@@ -502,4 +502,6 @@ export const TelemetryPresenter: React.FC<TelemetryPresenterProps> = ({
       </div>
     </div>
   );
-};
+});
+
+TelemetryPresenter.displayName = 'TelemetryPresenter';

@@ -1,0 +1,312 @@
+{
+  "phase": "before",
+  "timestamp": "2026-12-20T11:36:20.874Z",
+  "bundle": {
+    "jsChunkCount": 1,
+    "totalJsRawKb": 676.2,
+    "totalJsGzipKb": 192.19,
+    "largestJsChunkKb": 676.2,
+    "largestJsChunkName": "index-Dk8sm3SJ.js",
+    "totalCssRawKb": 22.95,
+    "totalCssGzipKb": 4.98,
+    "jsChunks": [
+      {
+        "name": "index-Dk8sm3SJ.js",
+        "rawBytes": 692424,
+        "gzipBytes": 196800,
+        "rawKb": 676.2,
+        "gzipKb": 192.19
+      }
+    ],
+    "cssAssets": [
+      {
+        "name": "index-TFTOEWY3.css",
+        "rawBytes": 23497,
+        "gzipBytes": 5095,
+        "rawKb": 22.95,
+        "gzipKb": 4.98
+      }
+    ]
+  },
+  "network": {
+    "initialJsRequests": 1,
+    "initialJsRawKb": 676.2,
+    "initialJsGzipKb": 192.19,
+    "chunks": [
+      {
+        "chunk": "index-Dk8sm3SJ.js",
+        "transferBytes": 196800,
+        "decodedBytes": 692424
+      }
+    ]
+  },
+  "lighthouse": {
+    "performanceScore": 69,
+    "fcpMs": 633.8,
+    "lcpMs": 633.8,
+    "tbtMs": 1141.2,
+    "cls": 0.0007,
+    "speedIndexMs": 1499.8,
+    "domSizeNodes": 96476,
+    "mainThreadWorkMs": 2877.9,
+    "unusedJsBytes": 94311,
+    "totalByteWeightKb": 246.12
+  },
+  "initialMount": {
+    "totalDomNodes": 96487,
+    "tableRowDomNodes": 3000,
+    "jsHeapUsedMb": 61.2,
+    "longTaskCount": 4,
+    "profiler": {
+      "commitCount": 5,
+      "totalActualDurationMs": 833,
+      "avgActualDurationMs": 166.6,
+      "maxActualDurationMs": 480.2,
+      "totalBaseDurationMs": 1160.8,
+      "rowRenderCount": 6000,
+      "entries": [
+        {
+          "id": "InferenceLogs",
+          "phase": "mount",
+          "actualDuration": 13.5,
+          "baseDuration": 12.1,
+          "startTime": 371.9,
+          "commitTime": 386.1
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "mount",
+          "actualDuration": 13.7,
+          "baseDuration": 12.3,
+          "startTime": 371.7,
+          "commitTime": 386.1
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 0.9,
+          "baseDuration": 0.8,
+          "startTime": 439.7,
+          "commitTime": 440.7
+        },
+        {
+          "id": "InferenceLogs",
+          "phase": "mount",
+          "actualDuration": 480.2,
+          "baseDuration": 252.8,
+          "startTime": 893.4,
+          "commitTime": 1389.6
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 480.3,
+          "baseDuration": 252.9,
+          "startTime": 893.3,
+          "commitTime": 1389.6
+        },
+        {
+          "id": "InferenceLogs",
+          "phase": "update",
+          "actualDuration": 314,
+          "baseDuration": 290.5,
+          "startTime": 2059.5,
+          "commitTime": 2395.8
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 314,
+          "baseDuration": 290.5,
+          "startTime": 2059.5,
+          "commitTime": 2395.8
+        },
+        {
+          "id": "InferenceLogs",
+          "phase": "update",
+          "actualDuration": 20,
+          "baseDuration": 309.5,
+          "startTime": 2443.7,
+          "commitTime": 2463.8
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 20,
+          "baseDuration": 309.5,
+          "startTime": 2443.7,
+          "commitTime": 2463.8
+        },
+        {
+          "id": "InferenceLogs",
+          "phase": "nested-update",
+          "actualDuration": 5.3,
+          "baseDuration": 295.9,
+          "startTime": 2469.6,
+          "commitTime": 2475.1
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "nested-update",
+          "actualDuration": 5.3,
+          "baseDuration": 295.9,
+          "startTime": 2469.6,
+          "commitTime": 2475.1
+        }
+      ]
+    }
+  },
+  "interactions": {
+    "searchTyping": {
+      "query": "Jetson",
+      "wallClockMs": 1681,
+      "matchedRowsInDom": 610,
+      "longTaskCount": 3,
+      "profiler": {
+        "commitCount": 6,
+        "totalActualDurationMs": 502,
+        "avgActualDurationMs": 83.67,
+        "maxActualDurationMs": 157.9,
+        "totalBaseDurationMs": 450.5,
+        "rowRenderCount": 6052,
+        "entries": [
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 146.6,
+            "baseDuration": 131.6,
+            "startTime": 3163.8,
+            "commitTime": 3324.4
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 146.6,
+            "baseDuration": 131.6,
+            "startTime": 3163.8,
+            "commitTime": 3324.4
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 157.9,
+            "baseDuration": 138.8,
+            "startTime": 3559.3,
+            "commitTime": 3733.2
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 157.9,
+            "baseDuration": 138.8,
+            "startTime": 3559.3,
+            "commitTime": 3733.2
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 47.1,
+            "baseDuration": 43.3,
+            "startTime": 3854.3,
+            "commitTime": 3904.7
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 47.1,
+            "baseDuration": 43.3,
+            "startTime": 3854.3,
+            "commitTime": 3904.7
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 39.8,
+            "baseDuration": 36.2,
+            "startTime": 4058.3,
+            "commitTime": 4102.2
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 39.8,
+            "baseDuration": 36.2,
+            "startTime": 4058.3,
+            "commitTime": 4102.2
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 44.4,
+            "baseDuration": 39.2,
+            "startTime": 4197.5,
+            "commitTime": 4245.3
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 44.4,
+            "baseDuration": 39.2,
+            "startTime": 4197.5,
+            "commitTime": 4245.3
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 66.2,
+            "baseDuration": 61.4,
+            "startTime": 4353.8,
+            "commitTime": 4424.1
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 66.2,
+            "baseDuration": 61.4,
+            "startTime": 4353.8,
+            "commitTime": 4424.1
+          }
+        ]
+      }
+    },
+    "singleRowFlag": {
+      "wallClockMs": 592,
+      "longTaskCount": 1,
+      "profiler": {
+        "commitCount": 1,
+        "totalActualDurationMs": 215.7,
+        "avgActualDurationMs": 215.7,
+        "maxActualDurationMs": 215.7,
+        "totalBaseDurationMs": 196.2,
+        "rowRenderCount": 3000,
+        "entries": [
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 215.7,
+            "baseDuration": 196.2,
+            "startTime": 6216.6,
+            "commitTime": 6450.7
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 215.8,
+            "baseDuration": 196.3,
+            "startTime": 6216.5,
+            "commitTime": 6450.7
+          }
+        ]
+      }
+    },
+    "scroll": {
+      "avgFps": 33.5,
+      "frameCount": 51,
+      "durationMs": 1523.6,
+      "scrolledPx": 110728,
+      "longTaskCount": 0,
+      "longTasks": [],
+      "traceFile": "docs/benchmarks/chrome-trace-before.json"
+    }
+  }
+}

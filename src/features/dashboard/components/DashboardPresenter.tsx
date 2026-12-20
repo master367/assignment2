@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Area,
   AreaChart,
@@ -39,7 +39,7 @@ const STATUS_TONE: Record<EdgeNodeStatus, BadgeTone> = {
   offline: 'neutral',
 };
 
-export const DashboardPresenter: React.FC<DashboardPresenterProps> = ({
+export const DashboardPresenter: React.FC<DashboardPresenterProps> = React.memo(({
   summary,
   nodes,
   fleetMeanLatencyMs,
@@ -50,7 +50,15 @@ export const DashboardPresenter: React.FC<DashboardPresenterProps> = ({
   onOpenAlerts,
   onRefresh,
 }) => {
-  const rankedModels = [...summary.modelBenchmarks].sort((a, b) => b.f1Score - a.f1Score);
+  const rankedModels = useMemo(
+    () => [...summary.modelBenchmarks].sort((a, b) => b.f1Score - a.f1Score),
+    [summary.modelBenchmarks]
+  );
+
+  const activeNodesCount = useMemo(
+    () => nodes.filter((n) => n.status !== 'offline').length,
+    [nodes]
+  );
 
   return (
     <div className="stack-lg">
@@ -72,7 +80,7 @@ export const DashboardPresenter: React.FC<DashboardPresenterProps> = ({
       <div className="metrics-grid reveal-1">
         <StatCard
           label="Active devices"
-          value={`${nodes.filter((n) => n.status !== 'offline').length}/${nodes.length}`}
+          value={`${activeNodesCount}/${nodes.length}`}
           hint={`${breachNodesCount} above threshold`}
           tone={breachNodesCount > 0 ? 'warning' : 'success'}
         />
@@ -254,4 +262,6 @@ export const DashboardPresenter: React.FC<DashboardPresenterProps> = ({
       </Panel>
     </div>
   );
-};
+});
+
+DashboardPresenter.displayName = 'DashboardPresenter';

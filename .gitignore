@@ -7,4 +7,7 @@ dist-profile/
 .env.local
 .DS_Store
 Thumbs.db
-docs/
+docs/benchmarks/chrome-trace-*.json
+docs/benchmarks/lighthouse-*.html
+docs/benchmarks/profiler-report-*.html
+docs/benchmarks/comparison-summary.html

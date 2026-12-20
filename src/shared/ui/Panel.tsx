@@ -9,7 +9,7 @@ interface PanelProps {
   className?: string;
 }
 
-export const Panel: React.FC<PanelProps> = ({
+export const Panel: React.FC<PanelProps> = React.memo(({
   title,
   subtitle,
   actions,
@@ -28,4 +28,6 @@ export const Panel: React.FC<PanelProps> = ({
       <div className="panel-body">{children}</div>
     </section>
   );
-};
+});
+
+Panel.displayName = 'Panel';

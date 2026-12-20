@@ -33,7 +33,135 @@ const STATUS_TONE: Record<EdgeNodeStatus, BadgeTone> = {
 
 const MODEL_IDS = Object.keys(EDGE_MODELS) as EdgeModelId[];
 
-export const EdgeNodesPresenter: React.FC<EdgeNodesPresenterProps> = ({
+const EdgeNodeCard: React.FC<{
+  node: EdgeNode;
+  isSelected: boolean;
+  isBusy: boolean;
+  isAdmin: boolean;
+  onSelectNode: (nodeId: string) => void;
+  onDeployModel: (nodeId: string, modelId: EdgeModelId) => void;
+  onCalibrateNode: (nodeId: string) => void;
+  onInspectTelemetry: (nodeId: string) => void;
+}> = React.memo(({
+  node,
+  isSelected,
+  isBusy,
+  isAdmin,
+  onSelectNode,
+  onDeployModel,
+  onCalibrateNode,
+  onInspectTelemetry,
+}) => {
+  const modelSpec = EDGE_MODELS[node.activeModel];
+  return (
+    <article
+      className={`edge-node-card ${isSelected ? 'selected' : ''}`}
+      onClick={() => onSelectNode(node.id)}
+    >
+      <div className="node-card-top">
+        <div>
+          <div className="row-gap-sm">
+            <strong>{node.name}</strong>
+            <Badge tone={STATUS_TONE[node.status]}>{node.status}</Badge>
+          </div>
+          <p className="node-hw">{node.hardware}</p>
+        </div>
+        <span className="mono-dim">{node.id}</span>
+      </div>
+
+      <div className="node-meta-rows">
+        <div>
+          <span>Vehicle / Rig</span>
+          <strong>{node.vehicleOrRig}</strong>
+        </div>
+        <div>
+          <span>Driver / Subject</span>
+          <strong>{node.subjectName}</strong>
+        </div>
+      </div>
+
+      <div className="node-metrics-strip">
+        <div>
+          <span>Score</span>
+          <strong
+            className={
+              node.currentDrowsinessScore >= 0.68 ? 'text-danger' : 'text-accent'
+            }
+          >
+            {node.currentDrowsinessScore.toFixed(2)}
+          </strong>
+        </div>
+        <div>
+          <span>PERCLOS</span>
+          <strong>{node.meanPerclos}%</strong>
+        </div>
+        <div>
+          <span>Latency</span>
+          <strong>{modelSpec.avgLatencyMs} ms</strong>
+        </div>
+        <div>
+          <span>CPU</span>
+          <strong>{node.cpuLoadPct}%</strong>
+        </div>
+      </div>
+
+      <div className="progress-track" title={`CPU Load ${node.cpuLoadPct}%`}>
+        <div
+          className="progress-fill"
+          style={{ width: `${node.cpuLoadPct}%` }}
+        />
+      </div>
+
+      <div
+        className="node-model-row"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <label className="field">
+          <span>Model</span>
+          <select
+            disabled={!isAdmin || isBusy}
+            value={node.activeModel}
+            onChange={(e) =>
+              onDeployModel(node.id, e.target.value as EdgeModelId)
+            }
+          >
+            {MODEL_IDS.map((id) => (
+              <option key={id} value={id}>
+                {id} · {EDGE_MODELS[id].avgLatencyMs}ms · F1 {EDGE_MODELS[id].f1Score}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div
+        className="node-card-actions"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          disabled={!isAdmin || isBusy}
+          className="btn btn-ghost btn-sm"
+          onClick={() => onCalibrateNode(node.id)}
+        >
+          <SlidersHorizontal size={13} />
+          {isBusy ? 'Updating...' : 'Calibrate'}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => onInspectTelemetry(node.id)}
+        >
+          Open telemetry
+          <ArrowUpRight size={13} />
+        </button>
+      </div>
+    </article>
+  );
+});
+EdgeNodeCard.displayName = 'EdgeNodeCard';
+
+export const EdgeNodesPresenter: React.FC<EdgeNodesPresenterProps> = React.memo(({
   nodes,
   selectedNodeId,
   busyNodeId,
@@ -176,120 +304,23 @@ export const EdgeNodesPresenter: React.FC<EdgeNodesPresenterProps> = ({
         )}
 
         <div className="node-card-grid">
-          {nodes.map((node) => {
-            const isSelected = node.id === selectedNodeId;
-            const isBusy = busyNodeId === node.id;
-            const modelSpec = EDGE_MODELS[node.activeModel];
-
-            return (
-              <article
-                key={node.id}
-                className={`edge-node-card ${isSelected ? 'selected' : ''}`}
-                onClick={() => onSelectNode(node.id)}
-              >
-                <div className="node-card-top">
-                  <div>
-                    <div className="row-gap-sm">
-                      <strong>{node.name}</strong>
-                      <Badge tone={STATUS_TONE[node.status]}>{node.status}</Badge>
-                    </div>
-                    <p className="node-hw">{node.hardware}</p>
-                  </div>
-                  <span className="mono-dim">{node.id}</span>
-                </div>
-
-                <div className="node-meta-rows">
-                  <div>
-                    <span>Vehicle / Rig</span>
-                    <strong>{node.vehicleOrRig}</strong>
-                  </div>
-                  <div>
-                    <span>Driver / Subject</span>
-                    <strong>{node.subjectName}</strong>
-                  </div>
-                </div>
-
-                <div className="node-metrics-strip">
-                  <div>
-                    <span>Score</span>
-                    <strong
-                      className={
-                        node.currentDrowsinessScore >= 0.68 ? 'text-danger' : 'text-accent'
-                      }
-                    >
-                      {node.currentDrowsinessScore.toFixed(2)}
-                    </strong>
-                  </div>
-                  <div>
-                    <span>PERCLOS</span>
-                    <strong>{node.meanPerclos}%</strong>
-                  </div>
-                  <div>
-                    <span>Latency</span>
-                    <strong>{modelSpec.avgLatencyMs} ms</strong>
-                  </div>
-                  <div>
-                    <span>CPU</span>
-                    <strong>{node.cpuLoadPct}%</strong>
-                  </div>
-                </div>
-
-                <div className="progress-track" title={`CPU Load ${node.cpuLoadPct}%`}>
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${node.cpuLoadPct}%` }}
-                  />
-                </div>
-
-                <div
-                  className="node-model-row"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <label className="field">
-                    <span>Model</span>
-                    <select
-                      disabled={!isAdmin || isBusy}
-                      value={node.activeModel}
-                      onChange={(e) =>
-                        onDeployModel(node.id, e.target.value as EdgeModelId)
-                      }
-                    >
-                      {MODEL_IDS.map((id) => (
-                        <option key={id} value={id}>
-                          {id} · {EDGE_MODELS[id].avgLatencyMs}ms · F1 {EDGE_MODELS[id].f1Score}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-
-                <div
-                  className="node-card-actions"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    disabled={!isAdmin || isBusy}
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => onCalibrateNode(node.id)}
-                  >
-                    <SlidersHorizontal size={13} />
-                    {isBusy ? 'Updating...' : 'Calibrate'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => onInspectTelemetry(node.id)}
-                  >
-                    Open telemetry
-                    <ArrowUpRight size={13} />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+          {nodes.map((node) => (
+            <EdgeNodeCard
+              key={node.id}
+              node={node}
+              isSelected={node.id === selectedNodeId}
+              isBusy={busyNodeId === node.id}
+              isAdmin={isAdmin}
+              onSelectNode={onSelectNode}
+              onDeployModel={onDeployModel}
+              onCalibrateNode={onCalibrateNode}
+              onInspectTelemetry={onInspectTelemetry}
+            />
+          ))}
         </div>
       </Panel>
     </div>
   );
-};
+});
+
+EdgeNodesPresenter.displayName = 'EdgeNodesPresenter';

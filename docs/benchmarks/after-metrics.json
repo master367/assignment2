@@ -1,0 +1,512 @@
+{
+  "phase": "after",
+  "timestamp": "2026-12-20T11:39:00.074Z",
+  "bundle": {
+    "jsChunkCount": 15,
+    "totalJsRawKb": 694.14,
+    "totalJsGzipKb": 202.6,
+    "largestJsChunkKb": 420.3,
+    "largestJsChunkName": "recharts-vendor-DJ3az7Sg.js",
+    "totalCssRawKb": 23.93,
+    "totalCssGzipKb": 5.17,
+    "jsChunks": [
+      {
+        "name": "recharts-vendor-DJ3az7Sg.js",
+        "rawBytes": 430391,
+        "gzipBytes": 115390,
+        "rawKb": 420.3,
+        "gzipKb": 112.69
+      },
+      {
+        "name": "react-vendor-CS2AbPZg.js",
+        "rawBytes": 143070,
+        "gzipBytes": 45836,
+        "rawKb": 139.72,
+        "gzipKb": 44.76
+      },
+      {
+        "name": "index-ChHVenhl.js",
+        "rawBytes": 32364,
+        "gzipBytes": 10513,
+        "rawKb": 31.61,
+        "gzipKb": 10.27
+      },
+      {
+        "name": "redux-vendor-Dh6CRkYf.js",
+        "rawBytes": 30995,
+        "gzipBytes": 11840,
+        "rawKb": 30.27,
+        "gzipKb": 11.56
+      },
+      {
+        "name": "TelemetryContainer-k-cbI5Zq.js",
+        "rawBytes": 13280,
+        "gzipBytes": 3809,
+        "rawKb": 12.97,
+        "gzipKb": 3.72
+      },
+      {
+        "name": "icons-vendor-DU9CpTcf.js",
+        "rawBytes": 11855,
+        "gzipBytes": 2673,
+        "rawKb": 11.58,
+        "gzipKb": 2.61
+      },
+      {
+        "name": "InferenceLogsContainer-BkN1Ac7O.js",
+        "rawBytes": 11527,
+        "gzipBytes": 3896,
+        "rawKb": 11.26,
+        "gzipKb": 3.8
+      },
+      {
+        "name": "virtual-vendor-CY0slXAw.js",
+        "rawBytes": 9393,
+        "gzipBytes": 3272,
+        "rawKb": 9.17,
+        "gzipKb": 3.2
+      },
+      {
+        "name": "AlertsSettingsContainer-GPcPP1q-.js",
+        "rawBytes": 7573,
+        "gzipBytes": 2441,
+        "rawKb": 7.4,
+        "gzipKb": 2.38
+      },
+      {
+        "name": "EdgeNodesContainer-BnrSf8hg.js",
+        "rawBytes": 7084,
+        "gzipBytes": 2404,
+        "rawKb": 6.92,
+        "gzipKb": 2.35
+      },
+      {
+        "name": "DashboardContainer-CJyU2kJ5.js",
+        "rawBytes": 6416,
+        "gzipBytes": 2433,
+        "rawKb": 6.27,
+        "gzipKb": 2.38
+      },
+      {
+        "name": "ProfilePanelContainer-BjfM9Rlj.js",
+        "rawBytes": 3471,
+        "gzipBytes": 1381,
+        "rawKb": 3.39,
+        "gzipKb": 1.35
+      },
+      {
+        "name": "InferenceAnalyticsChart-BnsoSxg_.js",
+        "rawBytes": 1505,
+        "gzipBytes": 724,
+        "rawKb": 1.47,
+        "gzipKb": 0.71
+      },
+      {
+        "name": "AsyncStateBoundary-DcnYW--j.js",
+        "rawBytes": 1328,
+        "gzipBytes": 534,
+        "rawKb": 1.3,
+        "gzipKb": 0.52
+      },
+      {
+        "name": "ChartTooltip-ChZ6CUjh.js",
+        "rawBytes": 548,
+        "gzipBytes": 313,
+        "rawKb": 0.54,
+        "gzipKb": 0.31
+      }
+    ],
+    "cssAssets": [
+      {
+        "name": "index-BZ-XYo7X.css",
+        "rawBytes": 24503,
+        "gzipBytes": 5297,
+        "rawKb": 23.93,
+        "gzipKb": 5.17
+      }
+    ]
+  },
+  "network": {
+    "initialJsRequests": 7,
+    "initialJsRawKb": 234.89,
+    "initialJsGzipKb": 76.72,
+    "chunks": [
+      {
+        "chunk": "icons-vendor-DU9CpTcf.js",
+        "transferBytes": 2673,
+        "decodedBytes": 11855
+      },
+      {
+        "chunk": "index-ChHVenhl.js",
+        "transferBytes": 10513,
+        "decodedBytes": 32364
+      },
+      {
+        "chunk": "redux-vendor-Dh6CRkYf.js",
+        "transferBytes": 11840,
+        "decodedBytes": 30995
+      },
+      {
+        "chunk": "react-vendor-CS2AbPZg.js",
+        "transferBytes": 45836,
+        "decodedBytes": 143070
+      },
+      {
+        "chunk": "AsyncStateBoundary-DcnYW--j.js",
+        "transferBytes": 534,
+        "decodedBytes": 1328
+      },
+      {
+        "chunk": "InferenceLogsContainer-BkN1Ac7O.js",
+        "transferBytes": 3896,
+        "decodedBytes": 11527
+      },
+      {
+        "chunk": "virtual-vendor-CY0slXAw.js",
+        "transferBytes": 3272,
+        "decodedBytes": 9393
+      }
+    ]
+  },
+  "lighthouse": {
+    "performanceScore": 99,
+    "fcpMs": 623.2,
+    "lcpMs": 947,
+    "tbtMs": 0,
+    "cls": 0.0007,
+    "speedIndexMs": 660.2,
+    "domSizeNodes": 645,
+    "mainThreadWorkMs": 197.2,
+    "unusedJsBytes": 0,
+    "totalByteWeightKb": 133.14
+  },
+  "initialMount": {
+    "totalDomNodes": 662,
+    "tableRowDomNodes": 15,
+    "jsHeapUsedMb": 5.79,
+    "longTaskCount": 0,
+    "profiler": {
+      "commitCount": 3,
+      "totalActualDurationMs": 20.6,
+      "avgActualDurationMs": 6.87,
+      "maxActualDurationMs": 10.5,
+      "totalBaseDurationMs": 22.6,
+      "rowRenderCount": 15,
+      "entries": [
+        {
+          "id": "AppWorkspace",
+          "phase": "mount",
+          "actualDuration": 2.7,
+          "baseDuration": 0.3,
+          "startTime": 338.3,
+          "commitTime": 342.2
+        },
+        {
+          "id": "InferenceLogs",
+          "phase": "mount",
+          "actualDuration": 10.5,
+          "baseDuration": 9.4,
+          "startTime": 353.1,
+          "commitTime": 363.9
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 10.8,
+          "baseDuration": 9.9,
+          "startTime": 352.7,
+          "commitTime": 363.9
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 0.3,
+          "baseDuration": 0.4,
+          "startTime": 365.4,
+          "commitTime": 365.7
+        },
+        {
+          "id": "InferenceLogs",
+          "phase": "mount",
+          "actualDuration": 9.7,
+          "baseDuration": 7.4,
+          "startTime": 821,
+          "commitTime": 831.1
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 9.9,
+          "baseDuration": 7.7,
+          "startTime": 820.9,
+          "commitTime": 831.1
+        },
+        {
+          "id": "InferenceLogs",
+          "phase": "update",
+          "actualDuration": 0.4,
+          "baseDuration": 5.8,
+          "startTime": 832,
+          "commitTime": 832.5
+        },
+        {
+          "id": "AppWorkspace",
+          "phase": "update",
+          "actualDuration": 0.4,
+          "baseDuration": 5.8,
+          "startTime": 832,
+          "commitTime": 832.5
+        }
+      ]
+    }
+  },
+  "interactions": {
+    "searchTyping": {
+      "query": "Jetson",
+      "wallClockMs": 974,
+      "matchedRowsInDom": 15,
+      "longTaskCount": 0,
+      "profiler": {
+        "commitCount": 12,
+        "totalActualDurationMs": 16,
+        "avgActualDurationMs": 1.33,
+        "maxActualDurationMs": 3.5,
+        "totalBaseDurationMs": 29.7,
+        "rowRenderCount": 30,
+        "entries": [
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 0.2,
+            "baseDuration": 5.7,
+            "startTime": 1677.1,
+            "commitTime": 1677.4
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 0.3,
+            "baseDuration": 5.8,
+            "startTime": 1677,
+            "commitTime": 1677.4
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 3.5,
+            "baseDuration": 2.6,
+            "startTime": 1678.9,
+            "commitTime": 1683
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 3.5,
+            "baseDuration": 2.6,
+            "startTime": 1678.9,
+            "commitTime": 1683
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 0.6,
+            "baseDuration": 1.2,
+            "startTime": 1764.5,
+            "commitTime": 1765.1
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 0.6,
+            "baseDuration": 1.2,
+            "startTime": 1764.5,
+            "commitTime": 1765.1
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 3.1,
+            "baseDuration": 4,
+            "startTime": 1766.3,
+            "commitTime": 1769.5
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 3.2,
+            "baseDuration": 4,
+            "startTime": 1766.3,
+            "commitTime": 1769.5
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 0.3,
+            "baseDuration": 1.1,
+            "startTime": 1859.2,
+            "commitTime": 1859.5
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 0.3,
+            "baseDuration": 1.1,
+            "startTime": 1859.2,
+            "commitTime": 1859.5
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 2.9,
+            "baseDuration": 2.5,
+            "startTime": 1860.4,
+            "commitTime": 1863.6
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 2.9,
+            "baseDuration": 2.5,
+            "startTime": 1860.4,
+            "commitTime": 1863.6
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 0.3,
+            "baseDuration": 1.6,
+            "startTime": 1954.3,
+            "commitTime": 1954.6
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 0.3,
+            "baseDuration": 1.6,
+            "startTime": 1954.3,
+            "commitTime": 1954.6
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 1.4,
+            "baseDuration": 2.6,
+            "startTime": 1956.1,
+            "commitTime": 1957.5
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 1.4,
+            "baseDuration": 2.6,
+            "startTime": 1956.1,
+            "commitTime": 1957.5
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 0.1,
+            "baseDuration": 1.4,
+            "startTime": 2045.4,
+            "commitTime": 2045.6
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 0.1,
+            "baseDuration": 1.4,
+            "startTime": 2045.4,
+            "commitTime": 2045.6
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 1.5,
+            "baseDuration": 2.6,
+            "startTime": 2046.8,
+            "commitTime": 2048.5
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 1.5,
+            "baseDuration": 2.6,
+            "startTime": 2046.8,
+            "commitTime": 2048.5
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 0.1,
+            "baseDuration": 1.3,
+            "startTime": 2139.6,
+            "commitTime": 2139.8
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 0.1,
+            "baseDuration": 1.3,
+            "startTime": 2139.6,
+            "commitTime": 2139.8
+          },
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 2,
+            "baseDuration": 3.1,
+            "startTime": 2141.3,
+            "commitTime": 2143.3
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 2,
+            "baseDuration": 3.1,
+            "startTime": 2141.3,
+            "commitTime": 2143.3
+          }
+        ]
+      }
+    },
+    "singleRowFlag": {
+      "wallClockMs": 278,
+      "longTaskCount": 0,
+      "profiler": {
+        "commitCount": 1,
+        "totalActualDurationMs": 2.1,
+        "avgActualDurationMs": 2.1,
+        "maxActualDurationMs": 2.1,
+        "totalBaseDurationMs": 2.9,
+        "rowRenderCount": 1,
+        "entries": [
+          {
+            "id": "InferenceLogs",
+            "phase": "update",
+            "actualDuration": 2.1,
+            "baseDuration": 2.9,
+            "startTime": 3074.9,
+            "commitTime": 3077
+          },
+          {
+            "id": "AppWorkspace",
+            "phase": "update",
+            "actualDuration": 2.1,
+            "baseDuration": 2.9,
+            "startTime": 3074.9,
+            "commitTime": 3077
+          }
+        ]
+      }
+    },
+    "scroll": {
+      "avgFps": 118.7,
+      "frameCount": 179,
+      "durationMs": 1507.7,
+      "scrolledPx": 112723,
+      "longTaskCount": 0,
+      "longTasks": [],
+      "traceFile": "docs/benchmarks/chrome-trace-after.json"
+    }
+  }
+}

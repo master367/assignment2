@@ -29,6 +29,58 @@ export default defineConfig({
   plugins,
   build: {
     outDir,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (
+            id.includes('/recharts/') ||
+            id.includes('/d3-') ||
+            id.includes('/lodash/') ||
+            id.includes('/decimal.js-light/') ||
+            id.includes('/react-smooth/') ||
+            id.includes('/victory-vendor/') ||
+            id.includes('\\recharts\\') ||
+            id.includes('\\d3-') ||
+            id.includes('\\lodash\\') ||
+            id.includes('\\decimal.js-light\\') ||
+            id.includes('\\react-smooth\\') ||
+            id.includes('\\victory-vendor\\')
+          ) {
+            return 'recharts-vendor';
+          }
+          if (
+            id.includes('@reduxjs/toolkit') ||
+            id.includes('react-redux') ||
+            id.includes('/redux/') ||
+            id.includes('\\redux\\') ||
+            id.includes('/immer/') ||
+            id.includes('\\immer\\') ||
+            id.includes('/reselect/') ||
+            id.includes('\\reselect\\')
+          ) {
+            return 'redux-vendor';
+          }
+          if (id.includes('react-window')) {
+            return 'virtual-vendor';
+          }
+          if (id.includes('lucide-react')) {
+            return 'icons-vendor';
+          }
+          if (
+            id.includes('/react/') ||
+            id.includes('\\react\\') ||
+            id.includes('/react-dom/') ||
+            id.includes('\\react-dom\\') ||
+            id.includes('/scheduler/') ||
+            id.includes('\\scheduler\\')
+          ) {
+            return 'react-vendor';
+          }
+          return undefined;
+        },
+      },
+    },
   },
   resolve: {
     alias: {

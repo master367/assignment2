@@ -1,24 +1,39 @@
-import React, { Profiler, useState } from 'react';
+import React, { Profiler, Suspense, useCallback, useState } from 'react';
 import { Provider } from 'react-redux';
 import {
-  AlertsSettingsContainer,
   selectUnreadAlertsCount,
   setApiSimulationLocal,
-} from '@/features/alertsSettings';
-import { AuthGateContainer, ProfilePanelContainer } from '@/features/auth';
-import { DashboardContainer } from '@/features/dashboard';
+} from '@/features/alertsSettings/model/alertsSettingsSlice';
+import { AuthGateContainer } from '@/features/auth/containers/AuthGateContainer';
 import {
-  EdgeNodesContainer,
   selectEdgeNode,
   selectSelectedEdgeNode,
-} from '@/features/edgeNodes';
-import { InferenceLogsContainer } from '@/features/inferenceLogs';
-import { TelemetryContainer } from '@/features/telemetry';
+} from '@/features/edgeNodes/model/edgeNodesSlice';
 import { recordProfilerRender } from '@/shared';
 import { useAppDispatch, useAppSelector } from './hooks';
 import { AppLayout, AppRoute } from './layout/AppLayout';
 import { ServiceProvider, useServices } from './providers/ServiceContext';
 import { store } from './store';
+
+// Route-level code splitting with React.lazy (Task 3)
+const InferenceLogsContainer = React.lazy(
+  () => import('@/features/inferenceLogs/containers/InferenceLogsContainer')
+);
+const DashboardContainer = React.lazy(
+  () => import('@/features/dashboard/containers/DashboardContainer')
+);
+const TelemetryContainer = React.lazy(
+  () => import('@/features/telemetry/containers/TelemetryContainer')
+);
+const EdgeNodesContainer = React.lazy(
+  () => import('@/features/edgeNodes/containers/EdgeNodesContainer')
+);
+const AlertsSettingsContainer = React.lazy(
+  () => import('@/features/alertsSettings/containers/AlertsSettingsContainer')
+);
+const ProfilePanelContainer = React.lazy(
+  () => import('@/features/auth/containers/ProfilePanelContainer')
+);
 
 const VALID_ROUTES: AppRoute[] = [
   'inferenceLogs',
@@ -48,17 +63,23 @@ const AppWorkspace: React.FC = () => {
   const profile = useAppSelector((state) => state.auth.profile);
   const apiSimulation = useAppSelector((state) => state.alertsSettings.apiSimulation);
 
-  const handleToggleApiError = () => {
+  const handleToggleApiError = useCallback(() => {
     const updated = api.setSimulationConfig({
       simulateError: !apiSimulation.simulateError,
     });
     dispatch(setApiSimulationLocal(updated));
-  };
+  }, [api, apiSimulation.simulateError, dispatch]);
 
-  const handleInspectNodeTelemetry = (nodeId: string) => {
-    dispatch(selectEdgeNode(nodeId));
-    setRoute('telemetry');
-  };
+  const handleInspectNodeTelemetry = useCallback(
+    (nodeId: string) => {
+      dispatch(selectEdgeNode(nodeId));
+      setRoute('telemetry');
+    },
+    [dispatch]
+  );
+
+  const handleGoTelemetry = useCallback(() => setRoute('telemetry'), []);
+  const handleGoAlerts = useCallback(() => setRoute('alertsSettings'), []);
 
   return (
     <AuthGateContainer>
@@ -74,33 +95,31 @@ const AppWorkspace: React.FC = () => {
         onToggleApiError={handleToggleApiError}
       >
         <Profiler id="AppWorkspace" onRender={recordProfilerRender}>
-          {route === 'inferenceLogs' && (
-            <InferenceLogsContainer
-              onNavigateToTelemetry={() => setRoute('telemetry')}
-            />
-          )}
-          {route === 'dashboard' && (
-            <DashboardContainer
-              onNavigateToTelemetry={() => setRoute('telemetry')}
-              onNavigateToAlerts={() => setRoute('alertsSettings')}
-            />
-          )}
-          {route === 'telemetry' && (
-            <TelemetryContainer
-              onNavigateToSettings={() => setRoute('alertsSettings')}
-            />
-          )}
-          {route === 'edgeNodes' && (
-            <EdgeNodesContainer
-              onNavigateToTelemetry={() => setRoute('telemetry')}
-            />
-          )}
-          {route === 'alertsSettings' && (
-            <AlertsSettingsContainer
-              onNavigateToNodeTelemetry={handleInspectNodeTelemetry}
-            />
-          )}
-          {route === 'profile' && <ProfilePanelContainer />}
+          <Suspense
+            fallback={<div className="async-loading-banner">Loading module...</div>}
+          >
+            {route === 'inferenceLogs' && (
+              <InferenceLogsContainer onNavigateToTelemetry={handleGoTelemetry} />
+            )}
+            {route === 'dashboard' && (
+              <DashboardContainer
+                onNavigateToTelemetry={handleGoTelemetry}
+                onNavigateToAlerts={handleGoAlerts}
+              />
+            )}
+            {route === 'telemetry' && (
+              <TelemetryContainer onNavigateToSettings={handleGoAlerts} />
+            )}
+            {route === 'edgeNodes' && (
+              <EdgeNodesContainer onNavigateToTelemetry={handleGoTelemetry} />
+            )}
+            {route === 'alertsSettings' && (
+              <AlertsSettingsContainer
+                onNavigateToNodeTelemetry={handleInspectNodeTelemetry}
+              />
+            )}
+            {route === 'profile' && <ProfilePanelContainer />}
+          </Suspense>
         </Profiler>
       </AppLayout>
     </AuthGateContainer>

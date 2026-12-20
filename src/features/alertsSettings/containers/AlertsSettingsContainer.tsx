@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { useServices } from '@/app/providers/ServiceContext';
 import {
@@ -40,34 +40,43 @@ export const AlertsSettingsContainer: React.FC<AlertsSettingsContainerProps> = (
     }
   }, [status, dispatch]);
 
-  const handleRetry = () => {
+  const handleRetry = useCallback(() => {
     void dispatch(fetchAlertsAndSettingsAsync());
-  };
+  }, [dispatch]);
 
-  const handleAcknowledge = (alertId: string) => {
-    void dispatch(acknowledgeAlertAsync(alertId));
-  };
+  const handleAcknowledge = useCallback(
+    (alertId: string) => {
+      void dispatch(acknowledgeAlertAsync(alertId));
+    },
+    [dispatch]
+  );
 
-  const handleAcknowledgeAll = () => {
+  const handleAcknowledgeAll = useCallback(() => {
     void dispatch(acknowledgeAllAlertsAsync());
-  };
+  }, [dispatch]);
 
-  const handleChangeSetting = (patch: Partial<DetectionSettings>) => {
-    dispatch(updateSettingsLocal(patch));
-  };
+  const handleChangeSetting = useCallback(
+    (patch: Partial<DetectionSettings>) => {
+      dispatch(updateSettingsLocal(patch));
+    },
+    [dispatch]
+  );
 
-  const handlePersistSettings = () => {
+  const handlePersistSettings = useCallback(() => {
     void dispatch(saveSettingsAsync(settings));
-  };
+  }, [dispatch, settings]);
 
-  const handleResetDefaults = () => {
+  const handleResetDefaults = useCallback(() => {
     void dispatch(saveSettingsAsync(INITIAL_SETTINGS));
-  };
+  }, [dispatch]);
 
-  const handleChangeApiSimulation = (patch: Partial<ApiSimulationConfig>) => {
-    const updated = api.setSimulationConfig(patch);
-    dispatch(setApiSimulationLocal(updated));
-  };
+  const handleChangeApiSimulation = useCallback(
+    (patch: Partial<ApiSimulationConfig>) => {
+      const updated = api.setSimulationConfig(patch);
+      dispatch(setApiSimulationLocal(updated));
+    },
+    [api, dispatch]
+  );
 
   return (
     <AsyncStateBoundary
@@ -99,3 +108,5 @@ export const AlertsSettingsContainer: React.FC<AlertsSettingsContainerProps> = (
     </AsyncStateBoundary>
   );
 };
+
+export default AlertsSettingsContainer;

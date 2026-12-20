@@ -1,12 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { pushRealtimeAlert } from '@/features/alertsSettings';
+import { pushRealtimeAlert } from '@/features/alertsSettings/model/alertsSettingsSlice';
 import {
   fetchEdgeNodesAsync,
   selectEdgeNode,
   selectSelectedEdgeNode,
   updateNodeLiveMetrics,
-} from '@/features/edgeNodes';
+} from '@/features/edgeNodes/model/edgeNodesSlice';
 import {
   AsyncStateBoundary,
   StreamScenario,
@@ -68,41 +68,44 @@ export const TelemetryContainer: React.FC<TelemetryContainerProps> = ({
   const metrics = useSlidingWindowAnalysis(samples, settings);
   const lastSample = samples[samples.length - 1];
 
-  const handleStreamSample = (sample: TelemetrySample) => {
-    dispatch(appendLiveSample(sample));
-    if (!selectedNode) return;
+  const handleStreamSample = useCallback(
+    (sample: TelemetrySample) => {
+      dispatch(appendLiveSample(sample));
+      if (!selectedNode) return;
 
-    dispatch(
-      updateNodeLiveMetrics({
-        nodeId: selectedNode.id,
-        drowsinessScore: sample.drowsinessScore,
-        perclos: sample.perclos,
-      })
-    );
-
-    const now = Date.now();
-    if (
-      settings.autoAlertOnStream &&
-      sample.drowsinessScore >= settings.drowsinessThreshold &&
-      now - lastAlertTsRef.current > 10_000
-    ) {
-      lastAlertTsRef.current = now;
       dispatch(
-        pushRealtimeAlert({
-          id: `ALT-LIVE-${now}`,
+        updateNodeLiveMetrics({
           nodeId: selectedNode.id,
-          nodeName: selectedNode.name,
-          timestamp: new Date(now).toISOString(),
-          severity: sample.isMicrosleep ? 'critical' : 'warning',
-          metric: sample.isMicrosleep ? 'Microsleep Event' : 'Drowsiness Score',
-          observedValue: sample.drowsinessScore,
-          thresholdValue: settings.drowsinessThreshold,
-          message: `Live edge stream breach on ${selectedNode.activeModel}: EAR=${sample.earFiltered}, PERCLOS=${sample.perclos}%, Theta/Alpha=${sample.eegThetaAlphaRatio}.`,
-          acknowledged: false,
+          drowsinessScore: sample.drowsinessScore,
+          perclos: sample.perclos,
         })
       );
-    }
-  };
+
+      const now = Date.now();
+      if (
+        settings.autoAlertOnStream &&
+        sample.drowsinessScore >= settings.drowsinessThreshold &&
+        now - lastAlertTsRef.current > 10_000
+      ) {
+        lastAlertTsRef.current = now;
+        dispatch(
+          pushRealtimeAlert({
+            id: `ALT-LIVE-${now}`,
+            nodeId: selectedNode.id,
+            nodeName: selectedNode.name,
+            timestamp: new Date(now).toISOString(),
+            severity: sample.isMicrosleep ? 'critical' : 'warning',
+            metric: sample.isMicrosleep ? 'Microsleep Event' : 'Drowsiness Score',
+            observedValue: sample.drowsinessScore,
+            thresholdValue: settings.drowsinessThreshold,
+            message: `Live edge stream breach on ${selectedNode.activeModel}: EAR=${sample.earFiltered}, PERCLOS=${sample.perclos}%, Theta/Alpha=${sample.eegThetaAlphaRatio}.`,
+            acknowledged: false,
+          })
+        );
+      }
+    },
+    [dispatch, selectedNode, settings.autoAlertOnStream, settings.drowsinessThreshold]
+  );
 
   useTimeSeriesStream({
     enabled: isStreaming && status === 'succeeded',
@@ -113,7 +116,7 @@ export const TelemetryContainer: React.FC<TelemetryContainerProps> = ({
     onSample: handleStreamSample,
   });
 
-  const handleRefreshSeries = () => {
+  const handleRefreshSeries = useCallback(() => {
     if (!selectedNode) return;
     void dispatch(
       fetchTelemetryAsync({
@@ -122,31 +125,48 @@ export const TelemetryContainer: React.FC<TelemetryContainerProps> = ({
         scenario,
       })
     );
-  };
+  }, [dispatch, selectedNode, settings.windowSizeSec, scenario]);
 
-  const handleSelectNode = (nodeId: string) => {
-    dispatch(selectEdgeNode(nodeId));
-    void dispatch(
-      fetchTelemetryAsync({
-        nodeId,
-        windowSec: Math.max(40, settings.windowSizeSec),
-        scenario,
-      })
-    );
-  };
-
-  const handleChangeScenario = (nextScenario: StreamScenario) => {
-    dispatch(setStreamScenario(nextScenario));
-    if (selectedNode) {
+  const handleSelectNode = useCallback(
+    (nodeId: string) => {
+      dispatch(selectEdgeNode(nodeId));
       void dispatch(
         fetchTelemetryAsync({
-          nodeId: selectedNode.id,
+          nodeId,
           windowSec: Math.max(40, settings.windowSizeSec),
-          scenario: nextScenario,
+          scenario,
         })
       );
-    }
-  };
+    },
+    [dispatch, settings.windowSizeSec, scenario]
+  );
+
+  const handleChangeScenario = useCallback(
+    (nextScenario: StreamScenario) => {
+      dispatch(setStreamScenario(nextScenario));
+      if (selectedNode) {
+        void dispatch(
+          fetchTelemetryAsync({
+            nodeId: selectedNode.id,
+            windowSec: Math.max(40, settings.windowSizeSec),
+            scenario: nextScenario,
+          })
+        );
+      }
+    },
+    [dispatch, selectedNode, settings.windowSizeSec]
+  );
+
+  const handleToggleStream = useCallback(() => {
+    dispatch(toggleLiveStream());
+  }, [dispatch]);
+
+  const handleSelectChannelTab = useCallback(
+    (tab: TelemetryChannelTab) => {
+      dispatch(setChannelTab(tab));
+    },
+    [dispatch]
+  );
 
   return (
     <AsyncStateBoundary
@@ -166,11 +186,13 @@ export const TelemetryContainer: React.FC<TelemetryContainerProps> = ({
         activeChannelTab={activeChannelTab}
         onSelectNode={handleSelectNode}
         onChangeScenario={handleChangeScenario}
-        onToggleStream={() => dispatch(toggleLiveStream())}
+        onToggleStream={handleToggleStream}
         onRefreshSeries={handleRefreshSeries}
-        onSelectChannelTab={(tab: TelemetryChannelTab) => dispatch(setChannelTab(tab))}
+        onSelectChannelTab={handleSelectChannelTab}
         onNavigateToSettings={onNavigateToSettings}
       />
     </AsyncStateBoundary>
   );
 };
+
+export default TelemetryContainer;

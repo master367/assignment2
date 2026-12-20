@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { pushRealtimeAlert } from '@/features/alertsSettings';
+import { pushRealtimeAlert } from '@/features/alertsSettings/model/alertsSettingsSlice';
 import {
   AsyncStateBoundary,
   CreateEdgeNodePayload,
@@ -35,48 +35,67 @@ export const EdgeNodesContainer: React.FC<EdgeNodesContainerProps> = ({
     }
   }, [status, dispatch]);
 
-  const handleRefresh = () => {
+  const handleRefresh = useCallback(() => {
     void dispatch(fetchEdgeNodesAsync());
-  };
+  }, [dispatch]);
 
-  const handleDeployModel = async (nodeId: string, modelId: EdgeModelId) => {
-    try {
-      const updatedNode = await dispatch(
-        deployNodeModelAsync({ nodeId, modelId })
-      ).unwrap();
-      const spec = EDGE_MODELS[modelId];
-      // Cross-feature communication: notify Alerts Center of OTA model swap
-      dispatch(
-        pushRealtimeAlert({
-          id: `ALT-OTA-${Date.now()}`,
-          nodeId: updatedNode.id,
-          nodeName: updatedNode.name,
-          timestamp: new Date().toISOString(),
-          severity: 'info',
-          metric: 'OTA Model Deployment',
-          observedValue: spec.avgLatencyMs,
-          thresholdValue: 15.0,
-          message: `Switched edge inference runtime to ${spec.name} (${spec.memoryKb} KB, ${spec.avgLatencyMs} ms).`,
-          acknowledged: false,
-        })
-      );
-    } catch {
-      // Handled by slice rejected reducer and AsyncStateBoundary
-    }
-  };
+  const handleDeployModel = useCallback(
+    async (nodeId: string, modelId: EdgeModelId) => {
+      try {
+        const updatedNode = await dispatch(
+          deployNodeModelAsync({ nodeId, modelId })
+        ).unwrap();
+        const spec = EDGE_MODELS[modelId];
+        // Cross-feature communication: notify Alerts Center of OTA model swap
+        dispatch(
+          pushRealtimeAlert({
+            id: `ALT-OTA-${Date.now()}`,
+            nodeId: updatedNode.id,
+            nodeName: updatedNode.name,
+            timestamp: new Date().toISOString(),
+            severity: 'info',
+            metric: 'OTA Model Deployment',
+            observedValue: spec.avgLatencyMs,
+            thresholdValue: 15.0,
+            message: `Switched edge inference runtime to ${spec.name} (${spec.memoryKb} KB, ${spec.avgLatencyMs} ms).`,
+            acknowledged: false,
+          })
+        );
+      } catch {
+        // Handled by slice rejected reducer and AsyncStateBoundary
+      }
+    },
+    [dispatch]
+  );
 
-  const handleCalibrateNode = (nodeId: string) => {
-    void dispatch(calibrateNodeAsync(nodeId));
-  };
+  const handleCalibrateNode = useCallback(
+    (nodeId: string) => {
+      void dispatch(calibrateNodeAsync(nodeId));
+    },
+    [dispatch]
+  );
 
-  const handleInspectTelemetry = (nodeId: string) => {
-    dispatch(selectEdgeNode(nodeId));
-    onNavigateToTelemetry();
-  };
+  const handleInspectTelemetry = useCallback(
+    (nodeId: string) => {
+      dispatch(selectEdgeNode(nodeId));
+      onNavigateToTelemetry();
+    },
+    [dispatch, onNavigateToTelemetry]
+  );
 
-  const handleCreateNode = (payload: CreateEdgeNodePayload) => {
-    void dispatch(createEdgeNodeAsync(payload));
-  };
+  const handleCreateNode = useCallback(
+    (payload: CreateEdgeNodePayload) => {
+      void dispatch(createEdgeNodeAsync(payload));
+    },
+    [dispatch]
+  );
+
+  const handleSelectNode = useCallback(
+    (id: string) => {
+      dispatch(selectEdgeNode(id));
+    },
+    [dispatch]
+  );
 
   return (
     <AsyncStateBoundary
@@ -91,7 +110,7 @@ export const EdgeNodesContainer: React.FC<EdgeNodesContainerProps> = ({
         selectedNodeId={selectedNodeId}
         busyNodeId={busyNodeId}
         isAdmin={isAdmin}
-        onSelectNode={(id) => dispatch(selectEdgeNode(id))}
+        onSelectNode={handleSelectNode}
         onDeployModel={handleDeployModel}
         onCalibrateNode={handleCalibrateNode}
         onInspectTelemetry={handleInspectTelemetry}
@@ -101,3 +120,5 @@ export const EdgeNodesContainer: React.FC<EdgeNodesContainerProps> = ({
     </AsyncStateBoundary>
   );
 };
+
+export default EdgeNodesContainer;

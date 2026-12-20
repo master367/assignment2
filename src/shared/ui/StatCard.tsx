@@ -8,7 +8,7 @@ interface StatCardProps {
   icon?: React.ReactNode;
 }
 
-export const StatCard: React.FC<StatCardProps> = ({
+export const StatCard: React.FC<StatCardProps> = React.memo(({
   label,
   value,
   hint,
@@ -21,4 +21,6 @@ export const StatCard: React.FC<StatCardProps> = ({
       {hint && <div className="stat-cell-hint">{hint}</div>}
     </article>
   );
-};
+});
+
+StatCard.displayName = 'StatCard';

@@ -1,6 +1,6 @@
-import React, { Profiler, useEffect } from 'react';
+import React, { Profiler, useCallback, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { fetchEdgeNodesAsync, selectEdgeNode } from '@/features/edgeNodes';
+import { fetchEdgeNodesAsync, selectEdgeNode } from '@/features/edgeNodes/model/edgeNodesSlice';
 import { AsyncStateBoundary, recordProfilerRender } from '@/shared';
 import { InferenceLogsPresenter } from '../components/InferenceLogsPresenter';
 import {
@@ -29,27 +29,49 @@ export const InferenceLogsContainer: React.FC<InferenceLogsContainerProps> = ({
     }
   }, [status, nodesStatus, dispatch]);
 
+  const handleToggleFlag = useCallback(
+    (recordId: string) => {
+      dispatch(toggleLogFlag(recordId));
+    },
+    [dispatch]
+  );
+
+  const handleClearAllFlags = useCallback(() => {
+    dispatch(clearAllFlags());
+  }, [dispatch]);
+
+  const handleInspectNode = useCallback(
+    (nodeId: string) => {
+      dispatch(selectEdgeNode(nodeId));
+      onNavigateToTelemetry();
+    },
+    [dispatch, onNavigateToTelemetry]
+  );
+
+  const handleRefresh = useCallback(() => {
+    void dispatch(fetchInferenceLogsAsync());
+  }, [dispatch]);
+
   return (
     <AsyncStateBoundary
       status={status}
       error={error}
       hasData={records.length > 0}
-      onRetry={() => void dispatch(fetchInferenceLogsAsync())}
+      onRetry={handleRefresh}
       loadingLabel="Loading 3,000 edge inference records..."
     >
       <Profiler id="InferenceLogs" onRender={recordProfilerRender}>
         <InferenceLogsPresenter
           records={records}
           nodes={nodes}
-          onToggleFlag={(recordId) => dispatch(toggleLogFlag(recordId))}
-          onClearAllFlags={() => dispatch(clearAllFlags())}
-          onInspectNode={(nodeId) => {
-            dispatch(selectEdgeNode(nodeId));
-            onNavigateToTelemetry();
-          }}
-          onRefresh={() => void dispatch(fetchInferenceLogsAsync())}
+          onToggleFlag={handleToggleFlag}
+          onClearAllFlags={handleClearAllFlags}
+          onInspectNode={handleInspectNode}
+          onRefresh={handleRefresh}
         />
       </Profiler>
     </AsyncStateBoundary>
   );
 };
+
+export default InferenceLogsContainer;

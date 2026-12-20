@@ -1,14 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import {
   fetchAlertsAndSettingsAsync,
   selectUnreadAlertsCount,
-} from '@/features/alertsSettings';
+} from '@/features/alertsSettings/model/alertsSettingsSlice';
 import {
   fetchEdgeNodesAsync,
   selectEdgeNode,
   selectFleetMeanLatencyMs,
-} from '@/features/edgeNodes';
+} from '@/features/edgeNodes/model/edgeNodesSlice';
 import { AsyncStateBoundary } from '@/shared';
 import { DashboardPresenter } from '../components/DashboardPresenter';
 import { fetchDashboardAsync } from '../model/dashboardSlice';
@@ -41,19 +41,25 @@ export const DashboardContainer: React.FC<DashboardContainerProps> = ({
     }
   }, [status, nodesStatus, alertsStatus, dispatch]);
 
-  const handleRefresh = () => {
+  const handleRefresh = useCallback(() => {
     void dispatch(fetchDashboardAsync());
     void dispatch(fetchEdgeNodesAsync());
-  };
+  }, [dispatch]);
 
-  const handleInspectNode = (nodeId: string) => {
-    dispatch(selectEdgeNode(nodeId));
-    onNavigateToTelemetry();
-  };
+  const handleInspectNode = useCallback(
+    (nodeId: string) => {
+      dispatch(selectEdgeNode(nodeId));
+      onNavigateToTelemetry();
+    },
+    [dispatch, onNavigateToTelemetry]
+  );
 
-  const breachNodesCount = nodes.filter(
-    (n) => n.currentDrowsinessScore >= settings.drowsinessThreshold
-  ).length;
+  const breachNodesCount = useMemo(
+    () =>
+      nodes.filter((n) => n.currentDrowsinessScore >= settings.drowsinessThreshold)
+        .length,
+    [nodes, settings.drowsinessThreshold]
+  );
 
   return (
     <AsyncStateBoundary
@@ -79,3 +85,5 @@ export const DashboardContainer: React.FC<DashboardContainerProps> = ({
     </AsyncStateBoundary>
   );
 };
+
+export default DashboardContainer;
