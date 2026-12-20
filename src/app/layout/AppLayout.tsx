@@ -3,6 +3,7 @@ import {
   Activity,
   Bell,
   Cpu,
+  Database,
   LayoutDashboard,
   type LucideIcon,
   Moon,
@@ -12,6 +13,7 @@ import {
 import { AccessLevel, ApiSimulationConfig } from '@/shared';
 
 export type AppRoute =
+  | 'inferenceLogs'
   | 'dashboard'
   | 'telemetry'
   | 'edgeNodes'
@@ -36,6 +38,7 @@ const NAV_ITEMS: Array<{
   label: string;
   icon: LucideIcon;
 }> = [
+  { id: 'inferenceLogs', label: 'Inference Logs', icon: Database },
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'telemetry', label: 'Telemetry', icon: Activity },
   { id: 'edgeNodes', label: 'Devices', icon: Cpu },

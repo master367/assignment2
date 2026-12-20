@@ -26,6 +26,9 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^25.0.1",
+    "lighthouse": "^12.8.2",
+    "playwright-core": "^1.66.1",
+    "rollup-plugin-visualizer": "^7.3.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
     "vitest": "^2.1.8"

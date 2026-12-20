@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Profiler, useState } from 'react';
 import { Provider } from 'react-redux';
 import {
   AlertsSettingsContainer,
@@ -12,14 +12,34 @@ import {
   selectEdgeNode,
   selectSelectedEdgeNode,
 } from '@/features/edgeNodes';
+import { InferenceLogsContainer } from '@/features/inferenceLogs';
 import { TelemetryContainer } from '@/features/telemetry';
+import { recordProfilerRender } from '@/shared';
 import { useAppDispatch, useAppSelector } from './hooks';
 import { AppLayout, AppRoute } from './layout/AppLayout';
 import { ServiceProvider, useServices } from './providers/ServiceContext';
 import { store } from './store';
 
+const VALID_ROUTES: AppRoute[] = [
+  'inferenceLogs',
+  'dashboard',
+  'telemetry',
+  'edgeNodes',
+  'alertsSettings',
+  'profile',
+];
+
+function getInitialRoute(): AppRoute {
+  if (typeof window === 'undefined') return 'inferenceLogs';
+  const param = new URLSearchParams(window.location.search).get('route');
+  if (param && VALID_ROUTES.includes(param as AppRoute)) {
+    return param as AppRoute;
+  }
+  return 'inferenceLogs';
+}
+
 const AppWorkspace: React.FC = () => {
-  const [route, setRoute] = useState<AppRoute>('dashboard');
+  const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const dispatch = useAppDispatch();
   const { api } = useServices();
 
@@ -53,28 +73,35 @@ const AppWorkspace: React.FC = () => {
         apiSimulation={apiSimulation}
         onToggleApiError={handleToggleApiError}
       >
-        {route === 'dashboard' && (
-          <DashboardContainer
-            onNavigateToTelemetry={() => setRoute('telemetry')}
-            onNavigateToAlerts={() => setRoute('alertsSettings')}
-          />
-        )}
-        {route === 'telemetry' && (
-          <TelemetryContainer
-            onNavigateToSettings={() => setRoute('alertsSettings')}
-          />
-        )}
-        {route === 'edgeNodes' && (
-          <EdgeNodesContainer
-            onNavigateToTelemetry={() => setRoute('telemetry')}
-          />
-        )}
-        {route === 'alertsSettings' && (
-          <AlertsSettingsContainer
-            onNavigateToNodeTelemetry={handleInspectNodeTelemetry}
-          />
-        )}
-        {route === 'profile' && <ProfilePanelContainer />}
+        <Profiler id="AppWorkspace" onRender={recordProfilerRender}>
+          {route === 'inferenceLogs' && (
+            <InferenceLogsContainer
+              onNavigateToTelemetry={() => setRoute('telemetry')}
+            />
+          )}
+          {route === 'dashboard' && (
+            <DashboardContainer
+              onNavigateToTelemetry={() => setRoute('telemetry')}
+              onNavigateToAlerts={() => setRoute('alertsSettings')}
+            />
+          )}
+          {route === 'telemetry' && (
+            <TelemetryContainer
+              onNavigateToSettings={() => setRoute('alertsSettings')}
+            />
+          )}
+          {route === 'edgeNodes' && (
+            <EdgeNodesContainer
+              onNavigateToTelemetry={() => setRoute('telemetry')}
+            />
+          )}
+          {route === 'alertsSettings' && (
+            <AlertsSettingsContainer
+              onNavigateToNodeTelemetry={handleInspectNodeTelemetry}
+            />
+          )}
+          {route === 'profile' && <ProfilePanelContainer />}
+        </Profiler>
       </AppLayout>
     </AuthGateContainer>
   );

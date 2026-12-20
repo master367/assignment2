@@ -136,3 +136,36 @@ export interface CreateAlertPayload {
   thresholdValue: number;
   message: string;
 }
+
+export type InferenceLogStatus = 'nominal' | 'warning' | 'critical';
+
+export type InferenceLogSortField =
+  | 'sequence'
+  | 'drowsinessScore'
+  | 'perclos'
+  | 'inferenceLatencyMs'
+  | 'ear';
+
+export type SortDirection = 'asc' | 'desc';
+
+export interface InferenceLogRecord {
+  id: string;
+  sequence: number;
+  timestamp: string;
+  nodeId: string;
+  nodeName: string;
+  vehicleOrRig: string;
+  subjectName: string;
+  modelId: EdgeModelId;
+  scenario: StreamScenario;
+  ear: number;
+  perclos: number;
+  headPitchDeg: number;
+  hrvRmssdMs: number;
+  eegThetaAlphaRatio: number;
+  drowsinessScore: number;
+  inferenceLatencyMs: number;
+  isMicrosleep: boolean;
+  status: InferenceLogStatus;
+  flagged: boolean;
+}

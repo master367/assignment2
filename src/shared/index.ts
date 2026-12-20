@@ -10,3 +10,4 @@ export * from './ui/Badge';
 export * from './ui/ChartTooltip';
 export * from './ui/Panel';
 export * from './ui/StatCard';
+export * from './perf/profilerRecorder';

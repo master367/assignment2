@@ -7,6 +7,7 @@ import {
   DrowsinessAlert,
   EdgeModelId,
   EdgeNode,
+  InferenceLogRecord,
   ResearcherProfile,
   ResearcherRole,
   StreamScenario,
@@ -16,6 +17,7 @@ import {
   buildInitialDashboardSummary,
   createResearcherProfile,
   EDGE_MODELS,
+  generateInferenceLogsDataset,
   generateTimeSeriesWindow,
   INITIAL_ALERTS,
   INITIAL_EDGE_NODES,
@@ -37,6 +39,7 @@ export interface IEdgeApiService {
     windowSec: number,
     scenario: StreamScenario
   ): Promise<TelemetrySample[]>;
+  fetchInferenceLogs(): Promise<InferenceLogRecord[]>;
   fetchAlerts(): Promise<DrowsinessAlert[]>;
   acknowledgeAlert(alertId: string): Promise<string>;
   acknowledgeAllAlerts(): Promise<void>;
@@ -55,6 +58,7 @@ export class EdgeApiService implements IEdgeApiService {
   private alerts: DrowsinessAlert[] = INITIAL_ALERTS.map((a) => ({ ...a }));
   private settings: DetectionSettings = { ...INITIAL_SETTINGS };
   private profile: ResearcherProfile = createResearcherProfile('Lead ML Researcher');
+  private inferenceLogs: InferenceLogRecord[] = generateInferenceLogsDataset(3000);
 
   public getSimulationConfig(): ApiSimulationConfig {
     return { ...this.simulationConfig };
@@ -74,6 +78,7 @@ export class EdgeApiService implements IEdgeApiService {
     this.alerts = INITIAL_ALERTS.map((a) => ({ ...a }));
     this.settings = { ...INITIAL_SETTINGS };
     this.profile = createResearcherProfile('Lead ML Researcher');
+    this.inferenceLogs = generateInferenceLogsDataset(3000);
   }
 
   private async simulateNetwork(): Promise<void> {
@@ -179,6 +184,11 @@ export class EdgeApiService implements IEdgeApiService {
     await this.simulateNetwork();
     const node = this.nodes.find((n) => n.id === nodeId) ?? this.nodes[0];
     return generateTimeSeriesWindow(node, windowSec, scenario, 0);
+  }
+
+  public async fetchInferenceLogs(): Promise<InferenceLogRecord[]> {
+    await this.simulateNetwork();
+    return this.inferenceLogs.map((r) => ({ ...r }));
   }
 
   public async fetchAlerts(): Promise<DrowsinessAlert[]> {

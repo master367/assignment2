@@ -3,6 +3,7 @@ import { alertsSettingsReducer } from '@/features/alertsSettings';
 import { authReducer } from '@/features/auth';
 import { dashboardReducer } from '@/features/dashboard';
 import { edgeNodesReducer } from '@/features/edgeNodes';
+import { inferenceLogsReducer } from '@/features/inferenceLogs';
 import { telemetryReducer } from '@/features/telemetry';
 import { edgeApiService, IEdgeApiService } from '@/shared';
 
@@ -12,6 +13,7 @@ const rootReducer = combineReducers({
   telemetry: telemetryReducer,
   edgeNodes: edgeNodesReducer,
   alertsSettings: alertsSettingsReducer,
+  inferenceLogs: inferenceLogsReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

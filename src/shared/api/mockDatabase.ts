@@ -6,6 +6,8 @@ import {
   EdgeModelSpec,
   EdgeNode,
   HourlyFatiguePoint,
+  InferenceLogRecord,
+  InferenceLogStatus,
   ResearcherProfile,
   ResearcherRole,
   StreamScenario,
@@ -373,4 +375,105 @@ export function buildInitialDashboardSummary(): DashboardSummary {
     hourlyTrend: HOURLY_TREND_SEED,
     modelBenchmarks: Object.values(EDGE_MODELS),
   };
+}
+
+const REFERENCE_ANCHOR_MS = Date.UTC(2026, 11, 20, 12, 0, 0);
+const LOG_SCENARIOS: StreamScenario[] = [
+  'nominal',
+  'gradual_fatigue',
+  'microsleep_burst',
+  'sensor_noise',
+];
+const LOG_MODEL_IDS: EdgeModelId[] = [
+  'TinyTCN-INT8',
+  '1D-CNN-FP16',
+  'BiLSTM-Pruned',
+  'MiniRocket-MCU',
+];
+
+function unitNoise(seed: number): number {
+  return pseudoNoise(seed) + 0.5;
+}
+
+export function generateInferenceLogsDataset(count = 3000): InferenceLogRecord[] {
+  const records: InferenceLogRecord[] = new Array(count);
+  const spanMs = 72 * 3600 * 1000;
+  const stepMs = spanMs / Math.max(1, count);
+
+  for (let i = 0; i < count; i += 1) {
+    const node = INITIAL_EDGE_NODES[(i + Math.floor(unitNoise(i * 1.19 + 3) * 5)) % INITIAL_EDGE_NODES.length];
+    const modelId = LOG_MODEL_IDS[(i + Math.floor(unitNoise(i * 2.07 + 5) * 4)) % LOG_MODEL_IDS.length];
+    const model = EDGE_MODELS[modelId];
+    const uSev = unitNoise(i * 3.13 + 7.1);
+    const n1 = pseudoNoise(i * 4.71 + 13.9);
+    const n2 = pseudoNoise(i * 5.39 + 21.3);
+
+    let fatigueFactor: number;
+    let scenario: StreamScenario;
+    if (uSev >= 0.86) {
+      // ~14% critical
+      fatigueFactor = clamp(0.76 + unitNoise(i * 6.1 + 1.2) * 0.22, 0.72, 0.99);
+      scenario = unitNoise(i * 1.7 + 9) > 0.35 ? 'microsleep_burst' : 'gradual_fatigue';
+    } else if (uSev >= 0.62) {
+      // ~24% warning
+      fatigueFactor = clamp(0.46 + unitNoise(i * 6.1 + 2.4) * 0.24, 0.44, 0.74);
+      scenario = unitNoise(i * 2.3 + 4) > 0.4 ? 'gradual_fatigue' : 'sensor_noise';
+    } else {
+      // ~62% nominal
+      fatigueFactor = clamp(0.08 + unitNoise(i * 6.1 + 3.8) * 0.30, 0.06, 0.40);
+      scenario = LOG_SCENARIOS[i % 10 === 0 ? 3 : 0];
+    }
+
+    const baseEar = node.baselineEar || 0.31;
+    const ear = Number(clamp(baseEar * (1 - 0.54 * fatigueFactor) + n1 * 0.02, 0.09, 0.39).toFixed(3));
+    const perclos = Number(clamp(6 + fatigueFactor * 46 + n2 * 4.2, 2, 74).toFixed(1));
+    const headPitchDeg = Number(clamp(-2 + fatigueFactor * 20 + n1 * 3.5, -8, 29).toFixed(1));
+    const hrvRmssdMs = Number(clamp(48 - fatigueFactor * 20 + n2 * 4.8, 15, 70).toFixed(1));
+    const eegThetaAlphaRatio = Number(clamp(0.75 + fatigueFactor * 1.48 + n1 * 0.16, 0.52, 2.85).toFixed(2));
+
+    const drowsinessScore = Number(
+      clamp(
+        0.4 * (1 - ear / baseEar) +
+          0.35 * (perclos / 52) +
+          0.25 * ((eegThetaAlphaRatio - 0.75) / 1.55),
+        0.04,
+        0.99
+      ).toFixed(3)
+    );
+
+    const status: InferenceLogStatus =
+      drowsinessScore >= 0.68 ? 'critical' : drowsinessScore >= 0.42 ? 'warning' : 'nominal';
+
+    const inferenceLatencyMs = Number(
+      clamp(model.avgLatencyMs + n2 * 2.6 + (status === 'critical' ? 0.6 : 0), 1.6, 28).toFixed(2)
+    );
+
+    const isMicrosleep = status === 'critical' && ear < 0.195 && unitNoise(i * 7.3 + 2) > 0.32;
+    const flagged = (i % 25 === 3) || (isMicrosleep && i % 7 === 0);
+    const tsMs = Math.round(REFERENCE_ANCHOR_MS - (count - 1 - i) * stepMs);
+
+    records[i] = {
+      id: `LOG-${String(i + 1).padStart(4, '0')}`,
+      sequence: i + 1,
+      timestamp: new Date(tsMs).toISOString(),
+      nodeId: node.id,
+      nodeName: node.name,
+      vehicleOrRig: node.vehicleOrRig,
+      subjectName: node.subjectName,
+      modelId,
+      scenario,
+      ear,
+      perclos,
+      headPitchDeg,
+      hrvRmssdMs,
+      eegThetaAlphaRatio,
+      drowsinessScore,
+      inferenceLatencyMs,
+      isMicrosleep,
+      status,
+      flagged,
+    };
+  }
+
+  return records;
 }
