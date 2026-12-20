@@ -9,12 +9,14 @@ const srcPath = decodeURIComponent(new URL('./src', metaUrl).pathname).replace(
 );
 
 const shouldAnalyze = process.env.ANALYZE === 'true';
+const shouldProfile = process.env.PROFILE === 'true';
+const outDir = process.env.OUT_DIR || 'dist';
 
 const plugins: PluginOption[] = [react()];
 if (shouldAnalyze) {
   plugins.push(
     visualizer({
-      filename: 'dist/bundle-stats.html',
+      filename: `${outDir}/bundle-stats.html`,
       template: 'treemap',
       gzipSize: true,
       brotliSize: true,
@@ -25,9 +27,13 @@ if (shouldAnalyze) {
 
 export default defineConfig({
   plugins,
+  build: {
+    outDir,
+  },
   resolve: {
     alias: {
       '@': srcPath,
+      ...(shouldProfile ? { 'react-dom/client': 'react-dom/profiling' } : {}),
     },
   },
 });

@@ -9,6 +9,9 @@ import { chromium } from 'playwright-core';
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PREVIEW_PORT = 4173;
 const PREVIEW_URL = `http://127.0.0.1:${PREVIEW_PORT}/`;
+const PROFILE_PORT = 4174;
+const PROFILE_URL = `http://127.0.0.1:${PROFILE_PORT}/`;
+const PROFILE_DIR = path.join(process.cwd(), 'dist-profile');
 
 const phaseArg = process.argv.find((a) => a.startsWith('--phase='));
 const phase = phaseArg ? phaseArg.split('=')[1].trim() : 'before';
@@ -497,10 +500,18 @@ async function runPlaywrightAndScreenshots(bundle, lighthouse) {
     const initialJsTransferBytes = jsRequests.reduce((s, r) => s + r.transferBytes, 0);
 
     // Screenshot 1: Live App Inference Logs
+    if (phase === 'before') {
+      await page.evaluate(() => window.scrollTo(0, 360));
+      await page.waitForTimeout(200);
+    }
     await page.screenshot({
       path: path.join(screenshotsDir, '01-app-inference-logs.png'),
       fullPage: false,
     });
+    if (phase === 'before') {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(100);
+    }
 
     // Interaction 1: Search Input Typing ("Jetson")
     console.log('[Playwright] Measuring Interaction 1: search typing "Jetson"...');
@@ -680,7 +691,7 @@ async function runPlaywrightAndScreenshots(bundle, lighthouse) {
     await lhPage.goto(pathToFileURL(lighthouse.reportHtmlPath).href, {
       waitUntil: 'networkidle',
     });
-    await lhPage.waitForTimeout(500);
+    await lhPage.waitForTimeout(1400);
     await lhPage.screenshot({
       path: path.join(screenshotsDir, '02-lighthouse-overview.png'),
       fullPage: false,
@@ -743,6 +754,115 @@ async function runPlaywrightAndScreenshots(bundle, lighthouse) {
   }
 }
 
+async function runReactProfilerPass() {
+  console.log('[Profiler] Building React profiling bundle (react-dom/profiling)...');
+  const buildRes = spawnSync('cmd', ['/c', 'npx vite build'], {
+    cwd: rootDir,
+    env: { ...process.env, PROFILE: 'true', OUT_DIR: 'dist-profile', ANALYZE: 'false' },
+    stdio: 'pipe',
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  if (buildRes.status !== 0) {
+    console.error('[Profiler] Build stderr:', buildRes.stderr);
+    throw new Error(`Profiling build failed with exit code ${buildRes.status}`);
+  }
+
+  console.log(`[Profiler] Starting preview server on port ${PROFILE_PORT}...`);
+  const profServer = spawn(
+    'cmd',
+    ['/c', `npx vite preview --outDir dist-profile --port ${PROFILE_PORT} --strictPort --host 127.0.0.1`],
+    {
+      cwd: rootDir,
+      stdio: 'ignore',
+      windowsHide: true,
+    }
+  );
+
+  let browser;
+  try {
+    await waitForServer(PROFILE_URL, 20000);
+    browser = await chromium.launch({
+      executablePath: CHROME_PATH,
+      headless: true,
+      args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox'],
+    });
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+
+    await page.goto(PROFILE_URL, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-testid="logs-loaded"]', { timeout: 20000 });
+    await page.waitForSelector('[data-testid="log-row"]', { timeout: 20000 });
+    await page.waitForTimeout(350);
+
+    const mountData = await page.evaluate(() => {
+      const bridge = window.__EDGEDROWSE_PROFILER__;
+      return {
+        entries: bridge ? [...bridge.entries] : [],
+        rowRenderCount: bridge ? bridge.rowRenderCount : 0,
+      };
+    });
+
+    await page.evaluate(() => window.__EDGEDROWSE_PROFILER__?.reset());
+    const searchInput = page.locator('[data-testid="logs-search-input"]');
+    const searchStart = Date.now();
+    await searchInput.click();
+    for (const ch of 'Jetson') {
+      await page.keyboard.type(ch);
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(350);
+    const searchWallMs = Date.now() - searchStart;
+    const searchData = await page.evaluate(() => {
+      const bridge = window.__EDGEDROWSE_PROFILER__;
+      return {
+        entries: bridge ? [...bridge.entries] : [],
+        rowRenderCount: bridge ? bridge.rowRenderCount : 0,
+      };
+    });
+
+    await searchInput.fill('');
+    await page.waitForTimeout(450);
+
+    await page.evaluate(() => window.__EDGEDROWSE_PROFILER__?.reset());
+    const flagStart = Date.now();
+    await page.locator('[data-testid="flag-btn"]').first().click();
+    await page.waitForTimeout(250);
+    const flagWallMs = Date.now() - flagStart;
+    const flagData = await page.evaluate(() => {
+      const bridge = window.__EDGEDROWSE_PROFILER__;
+      return {
+        entries: bridge ? [...bridge.entries] : [],
+        rowRenderCount: bridge ? bridge.rowRenderCount : 0,
+      };
+    });
+
+    await context.close();
+    return {
+      mount: summarizeProfiler(mountData.entries, mountData.rowRenderCount),
+      search: {
+        profiler: summarizeProfiler(searchData.entries, searchData.rowRenderCount),
+        wallClockMs: searchWallMs,
+      },
+      flag: {
+        profiler: summarizeProfiler(flagData.entries, flagData.rowRenderCount),
+        wallClockMs: flagWallMs,
+      },
+    };
+  } finally {
+    if (browser) await browser.close();
+    killProcessTree(profServer.pid);
+    try {
+      fs.rmSync(PROFILE_DIR, { recursive: true, force: true });
+    } catch {
+      // ignore cleanup
+    }
+  }
+}
+
 async function main() {
   const bundle = collectBundleMetrics();
   console.log(`[Bundle] ${bundle.jsChunkCount} JS chunk(s), total ${bundle.totalJsRawKb} KB raw / ${bundle.totalJsGzipKb} KB gzip`);
@@ -766,6 +886,41 @@ async function main() {
     );
 
     const metrics = await runPlaywrightAndScreenshots(bundle, lighthouse);
+
+    // Second pass using react-dom/profiling for authentic non-zero <React.Profiler> timings
+    const profPass = await runReactProfilerPass();
+    metrics.initialMount.profiler = profPass.mount;
+    metrics.interactions.searchTyping.profiler = profPass.search.profiler;
+    metrics.interactions.singleRowFlag.profiler = profPass.flag.profiler;
+
+    const metricsPath = path.join(benchmarksDir, `${phase}-metrics.json`);
+    fs.writeFileSync(metricsPath, JSON.stringify(metrics, null, 2));
+
+    // Re-capture Screenshot 5 with the real React Profiler commit bars!
+    const profilerHtmlPath = path.join(benchmarksDir, `profiler-report-${phase}.html`);
+    fs.writeFileSync(profilerHtmlPath, buildProfilerReportHtml(metrics), 'utf8');
+    const browser2 = await chromium.launch({
+      executablePath: CHROME_PATH,
+      headless: true,
+      args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox'],
+    });
+    try {
+      const ctx2 = await browser2.newContext({
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 2,
+      });
+      const profPage = await ctx2.newPage();
+      await profPage.goto(pathToFileURL(profilerHtmlPath).href, { waitUntil: 'networkidle' });
+      await profPage.waitForTimeout(300);
+      await profPage.screenshot({
+        path: path.join(screenshotsDir, '05-profiler-breakdown.png'),
+        fullPage: false,
+      });
+      await ctx2.close();
+    } finally {
+      await browser2.close();
+    }
+
     console.log(`[Done] Saved docs/benchmarks/${phase}-metrics.json and 5 HD screenshots in docs/screenshots/${phase}/`);
     console.log(
       JSON.stringify(
@@ -782,6 +937,7 @@ async function main() {
           initialJsGzipKb: metrics.network.initialJsGzipKb,
           initialJsRequests: metrics.network.initialJsRequests,
           initialMountActualMs: metrics.initialMount.profiler.totalActualDurationMs,
+          initialMountCommits: metrics.initialMount.profiler.commitCount,
           searchTotalActualMs: metrics.interactions.searchTyping.profiler.totalActualDurationMs,
           searchRowRenders: metrics.interactions.searchTyping.profiler.rowRenderCount,
           flagActualMs: metrics.interactions.singleRowFlag.profiler.totalActualDurationMs,
